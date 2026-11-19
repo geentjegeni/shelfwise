@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shelfwise — Privacy Policy</title>
+<link rel="icon" href="icon128.png">
+<style>
+  :root { --bg:#f7f7fb; --fg:#1d2230; --muted:#5b6476; --line:#e3e6ee; --accent:#5b5bf0; --card:#fff; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#0f1020; --fg:#e8e9f3; --muted:#a3a9bd; --line:#2a2c45; --accent:#a5b4fc; --card:#171831; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.65 "Segoe UI", system-ui, -apple-system, sans-serif; }
+  main { max-width: 780px; margin: 0 auto; padding: 40px 16px 80px; }
+  header { display:flex; align-items:center; gap:12px; margin-bottom: 8px; }
+  header img { width:40px; height:40px; border-radius:10px; }
+  header a { color:var(--fg); text-decoration:none; font-weight:800; font-size:20px; }
+  h1 { font-size: 34px; letter-spacing:-.02em; margin: 18px 0 4px; }
+  h2 { font-size: 22px; margin-top: 34px; }
+  a { color: var(--accent); }
+  code { background: var(--card); border:1px solid var(--line); padding: 1px 5px; border-radius: 5px; font-size: 14px; }
+  table { width:100%; border-collapse: collapse; background:var(--card); border:1px solid var(--line); border-radius:10px; overflow:hidden; display:block; overflow-x:auto; }
+  th, td { text-align:left; padding: 10px 12px; border-bottom:1px solid var(--line); vertical-align: top; }
+  th { font-size: 14px; color: var(--muted); }
+  p em { color: var(--muted); }
+</style>
+</head>
+<body><main>
+<header><img src="icon128.png" alt=""><a href="./">Shelfwise</a></header>
+<h1>Privacy Policy</h1>
+<p><em>Last updated: 2026-11-19</em></p>
+<p>Shelfwise is a browser extension that organizes your bookmarks using a large language model (LLM) <strong>you</strong> choose, with <strong>your own</strong> API key. It has no backend server, no user accounts, and collects nothing.</p>
+<h2>What we collect</h2>
+<p><strong>Nothing.</strong> The developers of Shelfwise do not receive, store or have access to any of your data. There is no telemetry, no analytics, no crash reporting and no advertising.</p>
+<h2>What is stored on your device</h2>
+<p>Everything the extension keeps lives in your browser's local extension storage (<code>chrome.storage.local</code>) on your computer:</p>
+<table><thead><tr><th>Data</th><th>Purpose</th></tr></thead><tbody><tr><td>Settings, including your API key</td><td>Connecting to the provider you configured</td></tr><tr><td>Up to 5 bookmark snapshots</td><td>Undoing a reorganization</td></tr><tr><td>The last 20 smart-saves (title, URL, folder, confidence, time)</td><td>The "Recent saves" list with Undo / Move</td></tr></tbody></table>
+<p>Your API key is never written to Chrome sync storage, never logged, and never sent anywhere except the provider you configured. Removing the extension deletes all of this data.</p>
+<h2>What is sent, and to whom</h2>
+<p>Data is sent <strong>only</strong> when you trigger an action (organize, smart-save, test connection), and <strong>only</strong> directly from your browser to the LLM provider you configured:</p>
+<ul><li><strong>Google Gemini</strong> (<code>generativelanguage.googleapis.com</code>), <strong>Groq</strong> (<code>api.groq.com</code>), <strong>OpenRouter</strong> (<code>openrouter.ai</code>), <strong>DeepSeek</strong> (<code>api.deepseek.com</code>), <strong>OpenAI</strong> (<code>api.openai.com</code>) or <strong>Mistral</strong> (<code>api.mistral.ai</code>), whichever you selected, or</li><li><strong>the https OpenAI-compatible endpoint you entered</strong> as a Custom provider.</li></ul>
+<p>What is included in those requests:</p>
+<ul><li><strong>Organizing</strong>: the title, URL and current folder path of each bookmark being organized, your existing folder names, and any optional instructions you typed.</li><li><strong>Smart-saving</strong>: the title and URL of the link being saved and your existing folder names. When you use the X/Twitter button, the post's text (up to 1,000 characters). When you save from a text selection, the selected text (up to 1,000 characters).</li><li><strong>Test connection</strong>: a tiny fixed test prompt.</li></ul>
+<p>What is <strong>never</strong> sent: your browsing history, open tabs, page contents, cookies, passwords, form data, or any identifier of you or your device beyond what your provider's API inherently receives (such as your IP address).</p>
+<p>How your provider handles this data is governed by <strong>your agreement with that provider</strong> (for example Google's, Groq's or OpenAI's API terms and privacy policy; note that some free tiers may use your requests to improve their models). Please review them.</p>
+<h2>Permissions and why they are needed</h2>
+<table><thead><tr><th>Permission</th><th>Why</th></tr></thead><tbody><tr><td><code>bookmarks</code></td><td>Read and reorganize your bookmarks; create smart-saved bookmarks</td></tr><tr><td><code>storage</code>, <code>unlimitedStorage</code></td><td>Keep settings, undo snapshots and recent saves locally (snapshots of large libraries can exceed the default quota)</td></tr><tr><td><code>contextMenus</code></td><td>"Smart-save" entries in the right-click menu</td></tr><tr><td><code>notifications</code></td><td>"Saved to …" confirmations and error alerts</td></tr><tr><td><code>activeTab</code></td><td>Read the current tab's title and URL when you click Smart-save</td></tr><tr><td><code>offscreen</code>, <code>clipboardRead</code></td><td>Read a URL from the clipboard, only when you press the clipboard shortcut</td></tr><tr><td>Host access to the six preset provider APIs</td><td>Calling the LLM provider you selected</td></tr><tr><td>Optional host access (requested at runtime)</td><td>Only if you configure a custom OpenAI-compatible base URL</td></tr><tr><td>Content script on <code>x.com</code> / <code>twitter.com</code></td><td>Showing the Smart-save button on posts; it reads a post only when you click its button</td></tr></tbody></table>
+<h2>Children</h2>
+<p>Shelfwise is not directed at children and collects no personal information from anyone.</p>
+<h2>Changes</h2>
+<p>If this policy changes, the new version will be published in this file with an updated date. Because the extension collects no data, changes cannot affect data we hold about you; we hold none.</p>
+<h2>Contact</h2>
+<p>Questions or concerns: please open an issue at <a href="https://github.com/geentjegeni/shelfwise/issues">https://github.com/geentjegeni/shelfwise/issues</a>.</p>
+<h2>Provider-specific notes</h2>
+<ul><li><strong>Google Gemini (free tier):</strong> Google may use prompts (your bookmark titles/URLs) to improve its products, and human reviewers may read them. The free tier isn't available for use in the EU/EEA, UK or Switzerland; use a paid key there.</li><li><strong>OpenRouter (free models):</strong> OpenRouter doesn't log prompts by default, but the providers serving free models may log and train on them.</li><li><strong>DeepSeek:</strong> data is processed and stored in China; prompts may be used for training unless you opt out in your DeepSeek account.</li><li><strong>Mistral:</strong> you can opt out of training under Admin › Privacy.</li><li><strong>OpenAI:</strong> API data isn't used for training by default.</li><li><strong>"Refresh models"</strong> sends only a model-list request (with your key, except for OpenRouter's public list), no bookmark data.</li></ul>
+</main></body></html>

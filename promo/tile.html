@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Shelfwise promo tile</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: var(--w); height: var(--h); overflow: hidden; font-family: "Segoe UI", system-ui, sans-serif; }
+  body {
+    --w: 440px; --h: 280px;
+    display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(420px 260px at 85% 0%, #6d5cff66, transparent 65%),
+                radial-gradient(360px 240px at 0% 100%, #2563eb55, transparent 60%),
+                linear-gradient(150deg, #0b0d1a, #1d1b52);
+    color: #fff;
+  }
+  .wrap { display: flex; flex-direction: column; align-items: center; text-align: center; gap: calc(var(--h) * 0.045); padding: 0 6%; }
+  img { width: calc(var(--h) * 0.3); height: calc(var(--h) * 0.3); border-radius: 22%; box-shadow: 0 10px 30px #5b5bf088; }
+  h1 { font-size: calc(var(--h) * 0.17); font-weight: 850; letter-spacing: -0.035em; line-height: 1; }
+  p { font-size: calc(var(--h) * 0.065); color: #c7d2fe; font-weight: 600; line-height: 1.25; }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+  .chips span { font-size: calc(var(--h) * 0.048); padding: 4px 11px; border-radius: 999px; background: #ffffff16; border: 1px solid #ffffff2a; font-weight: 600; }
+  body.marquee { --w: 1400px; --h: 560px; }
+  body.marquee .wrap { flex-direction: row; text-align: left; gap: 48px; }
+  body.marquee .txt { display: flex; flex-direction: column; gap: 18px; }
+  body.marquee .chips { justify-content: flex-start; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <img src="../icons/icon128.png" alt="">
+    <div class="txt">
+      <h1>Shelfwise</h1>
+      <p>AI organizes your bookmarks — and files every new one.</p>
+      <div class="chips"><span>Free AI options</span><span>Open source</span><span>Private</span></div>
+    </div>
+  </div>
+<script>
+  if (location.search.includes("marquee")) document.body.classList.add("marquee");
+  window.__init = () => true; window.__render = () => {}; window.__duration = 0;
+</script>
+</body>
+</html>

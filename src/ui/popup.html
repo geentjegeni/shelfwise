@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shelfwise</title>
+  <link rel="stylesheet" href="common.css">
+  <link rel="stylesheet" href="popup.css">
+  <script type="module" src="popup.js"></script>
+</head>
+<body>
+  <header class="app-header">
+    <span class="logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4.5L5 21V4a1 1 0 0 1 1-1z"/><path d="M12 7.5l1 2.2 2.3.3-1.7 1.6.4 2.3-2-1.1-2 1.1.4-2.3-1.7-1.6 2.3-.3z" fill="currentColor" stroke="none"/></svg>
+    </span>
+    <h1 class="app-title">Shelfwise</h1>
+    <span class="spacer"></span>
+    <button id="open-options" class="btn btn-ghost btn-icon" type="button" title="Settings" aria-label="Open settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+    </button>
+  </header>
+
+  <main class="content">
+    <section id="no-key" class="card setup-card" hidden>
+      <p class="card-title">Add your API key to start</p>
+      <p class="muted small">Shelfwise uses your own AI key: free tiers from Gemini, Groq, OpenRouter or Mistral work great. It stays in this browser.</p>
+      <button id="add-key" class="btn btn-primary btn-sm" type="button">Open settings</button>
+    </section>
+
+    <section class="save-section">
+      <button id="save-tab" class="btn btn-primary btn-lg btn-block" type="button">
+        <svg class="save-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4.5L5 21V4a1 1 0 0 1 1-1z"/><path d="M12 8v6M9 11h6"/></svg>
+        <span class="spinner" hidden></span>
+        <span class="btn-label">Smart-save this tab</span>
+      </button>
+      <p id="tab-info" class="tab-info muted small truncate"></p>
+
+      <div id="save-result" class="result card" hidden aria-live="polite">
+        <div class="result-line">
+          <span class="result-icon" aria-hidden="true">
+            <svg class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+            <svg class="icon-undo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+          </span>
+          <p class="result-text"><span id="result-prefix">Saved to</span> <span id="result-path" class="badge badge-accent"></span></p>
+        </div>
+        <p id="result-note" class="muted small" hidden></p>
+        <div class="result-actions">
+          <button id="result-undo" class="btn btn-sm" type="button">Undo</button>
+          <button id="result-move" class="btn btn-sm" type="button">Move…</button>
+        </div>
+        <div id="result-move-slot"></div>
+      </div>
+
+      <div id="save-error" class="alert alert-error" role="alert" hidden>
+        <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v4.5M12 16h.01"/></svg>
+        <div class="stack">
+          <p id="save-error-text"></p>
+          <button id="save-error-settings" class="btn-link small" type="button" hidden>Open settings</button>
+        </div>
+      </div>
+    </section>
+
+    <button id="organize" class="btn btn-block" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="m14.5 11.5 1 1.8 1.8 1-1.8 1-1 1.8-1-1.8-1.8-1 1.8-1z" fill="currentColor" stroke="none"/></svg>
+      <span>Organize all bookmarks…</span>
+    </button>
+
+    <section class="recent" aria-labelledby="recent-heading">
+      <div class="section-head">
+        <h2 id="recent-heading" class="section-title">Recent saves</h2>
+        <span id="recent-loading" class="spinner small-spinner muted" hidden></span>
+      </div>
+      <ul id="recent-list" class="recent-list"></ul>
+      <p id="recent-empty" class="empty muted small" hidden>Nothing saved yet. Smart-save a tab, right-click a link, or use the X button.</p>
+      <p id="recent-error" class="empty small error-text" hidden></p>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <ul id="shortcuts" class="shortcuts"></ul>
+  </footer>
+
+  <template id="recent-item-template">
+    <li class="recent-item">
+      <div class="recent-main">
+        <button class="recent-title truncate" type="button"></button>
+        <div class="recent-meta">
+          <span class="badge badge-accent recent-path"></span>
+          <span class="badge badge-success recent-new" hidden>new folder</span>
+          <span class="recent-time faint small"></span>
+        </div>
+      </div>
+      <div class="recent-actions">
+        <button class="btn btn-ghost btn-sm recent-undo" type="button" title="Remove this bookmark">Undo</button>
+        <button class="btn btn-ghost btn-sm recent-move" type="button" title="Move to another folder">Move</button>
+      </div>
+      <div class="recent-move-slot"></div>
+    </li>
+  </template>
+</body>
+</html>

@@ -1,0 +1,21 @@
+{
+  "name": "shelfwise",
+  "version": "1.0.0",
+  "description": "Chrome extension that organizes your bookmarks with an LLM using your own API key, and auto-files new links.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test \"tests/*.test.mjs\"",
+    "icons": "node scripts/make-icons.mjs",
+    "package": "node scripts/package.mjs",
+    "docs": "node scripts/build-docs.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/geentjegeni/shelfwise"
+  }
+}

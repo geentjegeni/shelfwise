@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shelfwise — Settings</title>
+  <link rel="stylesheet" href="common.css">
+  <link rel="stylesheet" href="options.css">
+  <script type="module" src="options.js"></script>
+</head>
+<body>
+  <div class="page">
+    <header class="page-header">
+      <span class="logo logo-lg" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4.5L5 21V4a1 1 0 0 1 1-1z"/><path d="M12 7.5l1 2.2 2.3.3-1.7 1.6.4 2.3-2-1.1-2 1.1.4-2.3-1.7-1.6 2.3-.3z" fill="currentColor" stroke="none"/></svg>
+      </span>
+      <div class="page-heading">
+        <h1>Settings</h1>
+        <p class="muted">Shelfwise organizes and files your bookmarks with your own AI provider.</p>
+      </div>
+      <span class="spacer"></span>
+      <button id="open-organizer" class="btn" type="button">Organize bookmarks…</button>
+    </header>
+
+    <div id="load-error" class="alert alert-error" role="alert" hidden></div>
+
+    <form id="settings-form" class="sections" novalidate autocomplete="off">
+      <!-- Provider -->
+      <section class="card section" aria-labelledby="provider-heading">
+        <div class="section-head">
+          <h2 id="provider-heading">AI provider</h2>
+          <p class="muted small">Requests go directly from this browser to your provider.</p>
+        </div>
+
+        <div class="field">
+          <span class="label" id="provider-label">Provider</span>
+          <p class="hint" id="provider-help">Not sure? Start with a <strong>Free</strong> provider — you can switch any time.</p>
+          <div id="provider-picker" class="provider-picker" role="radiogroup" aria-labelledby="provider-label" aria-describedby="provider-help"></div>
+        </div>
+
+        <div id="provider-info" class="provider-info" aria-live="polite">
+          <dl class="info-list">
+            <div class="info-row">
+              <dt>Limits</dt>
+              <dd id="info-limits"></dd>
+            </div>
+            <div class="info-row">
+              <dt>Cost</dt>
+              <dd id="info-cost"></dd>
+            </div>
+          </dl>
+          <div id="info-free" class="info-free small" hidden>
+            <p class="info-free-title"><strong>Free option:</strong> <span id="info-free-text"></span></p>
+            <ol id="info-free-steps" class="info-free-steps"></ol>
+            <p><a id="info-free-link" href="https://platform.openai.com/" target="_blank" rel="noopener noreferrer"></a></p>
+            <p id="info-free-caveat" class="info-free-caveat"></p>
+          </div>
+          <p class="info-privacy small"><strong>Privacy:</strong> <span id="info-privacy"></span></p>
+          <p id="key-link-row" class="info-key"><a id="key-link" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer"></a></p>
+        </div>
+
+        <div class="field">
+          <label class="label" for="api-key">API key</label>
+          <div class="input-group">
+            <input id="api-key" class="input mono" type="password" spellcheck="false" autocomplete="off" placeholder="Paste your API key">
+            <button id="toggle-key" class="btn" type="button" aria-pressed="false" aria-controls="api-key">Show</button>
+          </div>
+          <p id="key-error" class="field-error" role="alert" hidden></p>
+          <p id="provider-hint" class="hint"></p>
+        </div>
+
+        <div id="base-url-field" class="field" hidden>
+          <label class="label" for="base-url">Base URL</label>
+          <input id="base-url" class="input mono" type="url" spellcheck="false" placeholder="https://api.example.com/v1">
+          <p class="hint">Any https OpenAI-compatible endpoint (e.g. Together, DeepInfra, Fireworks). Chrome asks for a one-time permission when you save.</p>
+          <p id="base-url-error" class="field-error" hidden></p>
+        </div>
+
+        <div class="field">
+          <label class="label" for="model-select">Model</label>
+          <div class="input-group model-row">
+            <select id="model-select" class="select"></select>
+            <button id="refresh-models" class="btn" type="button" aria-describedby="models-status">
+              <span class="spinner" hidden></span>
+              <span class="btn-label">↻ Refresh models</span>
+            </button>
+          </div>
+          <input id="model-custom" class="input mono" type="text" spellcheck="false" placeholder="Model id, e.g. my-model-name" aria-label="Custom model id" hidden>
+          <p id="model-warning" class="model-warning small" hidden></p>
+          <p id="models-status" class="hint models-status" role="status" aria-live="polite"></p>
+          <p id="model-hint" class="hint"></p>
+        </div>
+
+        <div class="test-row">
+          <button id="test-connection" class="btn" type="button">
+            <span class="spinner" hidden></span>
+            <span class="btn-label">Test connection</span>
+          </button>
+          <p id="test-result" class="test-result small" role="status" aria-live="polite"></p>
+        </div>
+      </section>
+
+      <!-- Behaviour -->
+      <section class="card section" aria-labelledby="behaviour-heading">
+        <div class="section-head">
+          <h2 id="behaviour-heading">Behaviour</h2>
+        </div>
+
+        <div class="setting">
+          <div class="setting-text">
+            <label class="label" for="auto-create">Create new folders automatically</label>
+            <p class="hint">When nothing fits, Smart-save may create a sensible new folder. Off: only existing folders are used.</p>
+          </div>
+          <label class="switch"><input id="auto-create" type="checkbox"><span class="switch-track"></span></label>
+        </div>
+
+        <hr class="divider">
+
+        <div class="setting setting-col">
+          <div class="setting-text">
+            <div class="row">
+              <label class="label" for="threshold">Confidence threshold</label>
+              <span class="spacer"></span>
+              <output id="threshold-value" class="badge badge-accent" for="threshold">60%</output>
+            </div>
+            <p class="hint">Below this, links go to “Inbox (unsorted)” so you can file them yourself.</p>
+          </div>
+          <input id="threshold" class="range" type="range" min="0" max="1" step="0.05">
+          <div class="range-scale faint small"><span>File everything</span><span>Only when sure</span></div>
+        </div>
+
+        <hr class="divider">
+
+        <div class="setting">
+          <div class="setting-text">
+            <label class="label" for="notify">Notifications</label>
+            <p class="hint">Show a notification with the folder each time a link is saved.</p>
+          </div>
+          <label class="switch"><input id="notify" type="checkbox"><span class="switch-track"></span></label>
+        </div>
+
+        <hr class="divider">
+
+        <div class="setting">
+          <div class="setting-text">
+            <label class="label" for="x-button">Smart-save button on X</label>
+            <p class="hint">Adds a button to posts on x.com / twitter.com.</p>
+          </div>
+          <label class="switch"><input id="x-button" type="checkbox"><span class="switch-track"></span></label>
+        </div>
+      </section>
+
+      <!-- Shortcuts -->
+      <section class="card section" aria-labelledby="shortcuts-heading">
+        <div class="section-head">
+          <h2 id="shortcuts-heading">Keyboard shortcuts</h2>
+        </div>
+        <ul id="shortcut-list" class="shortcut-list"></ul>
+        <div class="row wrap">
+          <button id="open-shortcuts" class="btn btn-sm" type="button">Change shortcuts</button>
+          <code class="mono small faint">chrome://extensions/shortcuts</code>
+          <button id="copy-shortcuts" class="btn btn-ghost btn-sm" type="button">Copy link</button>
+        </div>
+      </section>
+
+      <!-- Privacy -->
+      <section class="card section privacy" aria-labelledby="privacy-heading">
+        <div class="row privacy-head">
+          <svg class="privacy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 6v5c0 4.5 3 8.4 7 10 4-1.6 7-5.5 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg>
+          <h2 id="privacy-heading">Privacy</h2>
+        </div>
+        <p class="muted">Your key is stored only in this browser. Only bookmark titles/URLs (and a tweet's text when you use the X button) are sent, directly to your provider.</p>
+      </section>
+
+      <div class="save-bar" id="save-bar">
+        <p id="save-status" class="save-status small muted" role="status" aria-live="polite"></p>
+        <span class="spacer"></span>
+        <button id="revert" class="btn btn-ghost" type="button" disabled>Discard</button>
+        <button id="save" class="btn btn-primary" type="submit" disabled>
+          <span class="spinner" hidden></span>
+          <span class="btn-label">Save changes</span>
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

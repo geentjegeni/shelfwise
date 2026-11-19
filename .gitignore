@@ -1,0 +1,6 @@
+node_modules/
+dist/
+*.zip
+promo/still-*.png
+.DS_Store
+Thumbs.db

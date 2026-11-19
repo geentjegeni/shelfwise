@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shelfwise — AI bookmark organizer</title>
+<meta name="description" content="Shelfwise is a free, open-source Chrome extension that organizes your bookmarks into tidy folders with AI and auto-files every new link. Works with free AI keys.">
+<meta property="og:title" content="Shelfwise — AI bookmark organizer">
+<meta property="og:description" content="Messy bookmarks → tidy folders in 30 seconds. Free AI options, your own key, open source.">
+<meta property="og:image" content="marquee.png">
+<link rel="icon" href="icon128.png">
+<style>
+  :root { --bg1:#0b0d1a; --bg2:#1b1a4a; --fg:#fff; --muted:#c7d2fe; --card:#ffffff10; --line:#ffffff22; --accent:#8b5cf6; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { color: var(--fg); font: 17px/1.6 "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: radial-gradient(900px 600px at 80% 0%, #3b2f8f66, transparent 60%), linear-gradient(170deg, var(--bg1), var(--bg2)) fixed; min-height: 100vh; }
+  a { color: inherit; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px; }
+  nav { display: flex; align-items: center; gap: 12px; padding: 20px 0; }
+  nav img { width: 36px; height: 36px; border-radius: 9px; }
+  nav b { font-size: 20px; letter-spacing: -.01em; }
+  nav .sp { flex: 1; }
+  nav a.gh { text-decoration: none; padding: 8px 14px; border-radius: 10px; border: 1px solid var(--line); font-weight: 600; font-size: 15px; }
+  .hero { text-align: center; padding: 48px 0 28px; }
+  .hero img { width: 96px; height: 96px; border-radius: 24px; box-shadow: 0 20px 60px #5b5bf088; }
+  h1 { font-size: clamp(36px, 6vw, 64px); line-height: 1.05; letter-spacing: -.035em; margin: 22px 0 14px; font-weight: 850; }
+  h1 span { background: linear-gradient(90deg, #a5b4fc, #f0abfc); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .sub { color: var(--muted); font-size: clamp(17px, 2.2vw, 21px); max-width: 680px; margin: 0 auto; }
+  .cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 28px; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 13px 22px; border-radius: 12px; font-weight: 700; text-decoration: none; }
+  .btn.primary { background: linear-gradient(135deg, #5b5bf0, #8b5cf6); box-shadow: 0 12px 30px #5b5bf055; }
+  .btn.ghost { border: 1px solid var(--line); }
+  .soon { margin-top: 12px; font-size: 14px; color: #a5b4fc; letter-spacing: .08em; text-transform: uppercase; font-weight: 700; }
+  video { display: block; width: 100%; border-radius: 16px; margin: 36px 0 0; box-shadow: 0 30px 90px #000a; border: 1px solid var(--line); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin: 56px 0; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 20px; }
+  .card .e { font-size: 28px; }
+  .card h3 { margin: 8px 0 4px; font-size: 19px; }
+  .card p { color: var(--muted); font-size: 15.5px; }
+  h2 { font-size: 30px; letter-spacing: -.02em; text-align: center; margin-bottom: 18px; }
+  table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  th, td { padding: 12px 14px; border-bottom: 1px solid var(--line); text-align: left; font-size: 15.5px; }
+  th { color: var(--muted); font-weight: 600; }
+  .free { color: #6ee7b7; font-weight: 700; }
+  .tbl { overflow-x: auto; margin-bottom: 56px; }
+  footer { padding: 30px 0 50px; color: var(--muted); font-size: 14px; text-align: center; }
+  footer a { margin: 0 8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav><img src="icon128.png" alt=""><b>Shelfwise</b><span class="sp"></span><a class="gh" href="https://github.com/geentjegeni/shelfwise">★ GitHub</a></nav>
+
+  <section class="hero">
+    <img src="icon128.png" alt="Shelfwise icon">
+    <h1>Messy bookmarks → <span>tidy folders</span><br>in 30 seconds.</h1>
+    <p class="sub">Shelfwise is a Chrome extension that uses AI to organize your whole bookmarks bar — and automatically files every new link (and every post you save on X) into the right folder.</p>
+    <div class="cta">
+      <a class="btn primary" href="https://github.com/geentjegeni/shelfwise#install-unpacked">Get Shelfwise</a>
+      <a class="btn ghost" href="https://github.com/geentjegeni/shelfwise">View the code</a>
+    </div>
+    <div class="soon">Coming soon to the Chrome Web Store</div>
+    <video src="shelfwise-demo.mp4" autoplay muted loop playsinline poster="marquee.png"></video>
+  </section>
+
+  <div class="grid">
+    <div class="card"><div class="e">🗂️</div><h3>Organize everything</h3><p>AI designs a clean folder structure and sorts every link. You review and tweak before anything moves.</p></div>
+    <div class="card"><div class="e">⚡</div><h3>Auto-file new links</h3><p>Right-click, a shortcut, or the button on any X post — it lands in the right folder automatically.</p></div>
+    <div class="card"><div class="e">↩️</div><h3>Undo anytime</h3><p>A snapshot is saved before every change. Nothing is ever deleted; one click restores your old layout.</p></div>
+    <div class="card"><div class="e">🔒</div><h3>Private by design</h3><p>No servers, no accounts, no tracking. Only titles and URLs go straight from your browser to the AI you pick.</p></div>
+  </div>
+
+  <h2>Free AI options</h2>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>Provider</th><th>Cost</th><th>Good for</th></tr></thead>
+      <tbody>
+        <tr><td>Google Gemini ⭐</td><td class="free">Free tier</td><td>Best free choice — fast and smart</td></tr>
+        <tr><td>Groq</td><td class="free">Free tier</td><td>Extremely fast, smaller daily limits</td></tr>
+        <tr><td>OpenRouter</td><td class="free">Free models</td><td>Many models with one key</td></tr>
+        <tr><td>DeepSeek · OpenAI · Mistral</td><td>~1–2¢ per organize</td><td>No daily caps, top quality</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <footer>
+    Shelfwise is open source (MIT).
+    <a href="privacy.html">Privacy policy</a> ·
+    <a href="https://github.com/geentjegeni/shelfwise/issues">Support</a>
+  </footer>
+</div>
+</body>
+</html>

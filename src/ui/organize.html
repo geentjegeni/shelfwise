@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Organize Bookmarks</title>
+  <link rel="icon" href="../../icons/icon32.png">
+  <link rel="stylesheet" href="../ui/common.css">
+  <link rel="stylesheet" href="organize.css">
+  <script type="module" src="organize.js"></script>
+</head>
+<body>
+  <header class="org-header">
+    <div class="org-brand">
+      <img src="../../icons/icon48.png" alt="" width="28" height="28">
+      <h1>Organize bookmarks</h1>
+    </div>
+    <button type="button" class="btn btn-ghost" id="open-settings">Settings</button>
+  </header>
+
+  <main class="org-main">
+    <!-- Global error banner -->
+    <div class="card org-error" id="error-box" role="alert" hidden>
+      <div class="org-error-body">
+        <strong id="error-title">Something went wrong</strong>
+        <p id="error-message" class="org-error-message"></p>
+      </div>
+      <div class="org-error-actions">
+        <button type="button" class="btn btn-primary" id="error-settings" hidden>Open settings</button>
+        <button type="button" class="btn btn-ghost" id="error-dismiss">Dismiss</button>
+      </div>
+    </div>
+
+    <!-- Status notice (non-error) -->
+    <div class="card org-notice" id="notice-box" role="status" hidden>
+      <span id="notice-text"></span>
+      <button type="button" class="btn btn-ghost" id="notice-dismiss">Dismiss</button>
+    </div>
+
+    <!-- INTRO -->
+    <section id="state-intro" class="org-state" aria-labelledby="intro-title">
+      <div class="card org-intro">
+        <h2 id="intro-title">Let AI tidy up your bookmarks</h2>
+        <div class="org-stats" id="intro-stats">
+          <div class="org-stat"><span class="org-stat-num" id="stat-links">–</span><span class="muted">links</span></div>
+          <div class="org-stat"><span class="org-stat-num" id="stat-folders">–</span><span class="muted">folders</span></div>
+        </div>
+        <p>
+          Shelfwise proposes a clean folder structure for your bookmarks and shows you the plan first.
+          Nothing changes until you press <strong>Apply</strong>, and a snapshot of your current layout is saved
+          so you can undo at any time.
+        </p>
+        <p class="org-privacy">
+          <strong>What gets sent:</strong> titles + URLs only, to <span id="provider-name">your provider</span>.
+        </p>
+
+        <div class="card org-nokey" id="nokey-box" hidden>
+          <p><strong>Add your API key to start.</strong> Organizing uses your own LLM provider key.</p>
+          <button type="button" class="btn btn-primary" id="nokey-settings">Open settings</button>
+        </div>
+
+        <div class="org-options">
+          <label class="org-check">
+            <input type="checkbox" id="opt-include-other" checked>
+            <span>Include “Other bookmarks” and “Mobile”</span>
+          </label>
+          <label class="org-field" for="opt-instructions">
+            <span>Optional instructions</span>
+            <textarea id="opt-instructions" rows="3" maxlength="2000"
+              placeholder="e.g. 'keep a Work folder', 'keep recipes and travel separate'"></textarea>
+          </label>
+        </div>
+
+        <div class="org-actions">
+          <button type="button" class="btn btn-primary" id="btn-generate" disabled>Generate plan</button>
+          <span class="muted" id="intro-hint"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- WORKING -->
+    <section id="state-working" class="org-state" aria-labelledby="working-title" hidden>
+      <div class="card org-working">
+        <h2 id="working-title">Building your plan…</h2>
+        <div class="org-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress">
+          <div class="org-progress-bar" id="progress-bar"></div>
+        </div>
+        <p class="org-stage"><span class="spinner" aria-hidden="true"></span> <span id="stage-text">Starting…</span></p>
+        <div class="org-actions">
+          <button type="button" class="btn btn-ghost" id="btn-cancel">Cancel</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- REVIEW -->
+    <section id="state-review" class="org-state" aria-labelledby="review-title" hidden>
+      <div class="org-review">
+        <div class="card org-tree-card">
+          <div class="org-tree-head">
+            <h2 id="review-title">Proposed structure</h2>
+            <div class="org-tree-tools">
+              <button type="button" class="btn btn-ghost" id="btn-expand-all">Expand all</button>
+              <button type="button" class="btn btn-ghost" id="btn-collapse-all">Collapse all</button>
+            </div>
+          </div>
+          <form class="org-add-folder" id="add-folder-form" autocomplete="off">
+            <input type="text" id="add-folder-input" maxlength="200"
+              placeholder="New folder (use “Parent/Child” for a subfolder)" aria-label="New folder path">
+            <button type="submit" class="btn">Add folder</button>
+          </form>
+          <p class="org-inline-msg muted" id="add-folder-msg" aria-live="polite"></p>
+          <div class="org-tree" id="tree" role="tree" aria-label="Proposed folders"></div>
+        </div>
+
+        <aside class="card org-summary" aria-label="Plan summary">
+          <h2>Summary</h2>
+          <ul class="org-summary-list">
+            <li><span class="org-summary-num" id="sum-links">0</span> links</li>
+            <li><span class="org-summary-num" id="sum-folders">0</span> folders</li>
+            <li><span class="org-summary-num" id="sum-empty">0</span> empty folders will be removed</li>
+          </ul>
+          <p class="muted org-summary-note">
+            A snapshot of your current bookmarks is saved before anything moves. Bookmarks are only moved, never deleted.
+          </p>
+          <div class="org-summary-actions">
+            <button type="button" class="btn btn-primary" id="btn-apply">Apply</button>
+            <button type="button" class="btn" id="btn-regenerate">Regenerate</button>
+            <button type="button" class="btn btn-ghost" id="btn-export">Export as HTML</button>
+            <button type="button" class="btn btn-ghost" id="btn-back">Back</button>
+          </div>
+          <div class="org-apply-progress" id="apply-progress" hidden>
+            <div class="org-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="apply-progress-el">
+              <div class="org-progress-bar" id="apply-progress-bar"></div>
+            </div>
+            <p class="org-stage"><span class="spinner" aria-hidden="true"></span> <span id="apply-stage-text">Applying…</span></p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- APPLIED -->
+    <section id="state-applied" class="org-state" aria-labelledby="applied-title" hidden>
+      <div class="card org-applied">
+        <h2 id="applied-title">Your bookmarks are organized</h2>
+        <p id="applied-summary"></p>
+        <div class="org-actions">
+          <button type="button" class="btn btn-danger" id="btn-undo">Undo (restore previous layout)</button>
+          <button type="button" class="btn btn-ghost" id="btn-start-over">Organize again</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- HISTORY (shown in intro + applied) -->
+    <section class="card org-history" id="history" aria-labelledby="history-title" hidden>
+      <h2 id="history-title">History</h2>
+      <p class="muted">The last snapshots of your bookmark layout. Restoring replaces all current bookmarks with the snapshot (a safety snapshot is taken first).</p>
+      <ul class="org-history-list" id="history-list"></ul>
+      <p class="muted" id="history-empty" hidden>No snapshots yet.</p>
+    </section>
+  </main>
+</body>
+</html>

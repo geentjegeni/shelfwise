@@ -1,0 +1,23 @@
+/*
+ * Shelfwise - X/Twitter "Smart save" button. All selectors prefixed sbm-.
+ *
+ * The button, spinner and tooltip live inside a CLOSED shadow root (so X's
+ * scripts cannot read status text such as folder paths). Their styles are
+ * adopted into that shadow root from src/content/x.js (SHADOW_CSS); rules in
+ * this file cannot reach them. Only the light-DOM host is styled here, so it
+ * sits correctly in X's action bar even if page CSS targets generic spans.
+ */
+
+.sbm-host {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  min-width: 0;
+  margin: 0 0 0 4px;
+  padding: 0;
+  box-sizing: border-box;
+  line-height: 0;
+  vertical-align: middle;
+}

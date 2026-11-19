@@ -1,0 +1,83 @@
+{
+  "manifest_version": 3,
+  "name": "Shelfwise",
+  "version": "1.0.0",
+  "description": "AI organizes your bookmarks into tidy folders and auto-files new links. Free AI options, your own key, open source.",
+  "minimum_chrome_version": "116",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "Shelfwise",
+    "default_popup": "src/ui/popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "background": {
+    "service_worker": "src/background.js",
+    "type": "module"
+  },
+  "options_page": "src/ui/options.html",
+  "permissions": [
+    "bookmarks",
+    "storage",
+    "unlimitedStorage",
+    "contextMenus",
+    "notifications",
+    "activeTab",
+    "offscreen",
+    "clipboardRead"
+  ],
+  "host_permissions": [
+    "https://generativelanguage.googleapis.com/*",
+    "https://api.groq.com/*",
+    "https://openrouter.ai/*",
+    "https://api.mistral.ai/*",
+    "https://api.deepseek.com/*",
+    "https://api.openai.com/*"
+  ],
+  "optional_host_permissions": [
+    "https://*/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://x.com/*",
+        "https://twitter.com/*"
+      ],
+      "js": [
+        "src/content/x.js"
+      ],
+      "css": [
+        "src/content/x.css"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "commands": {
+    "smart-save-tab": {
+      "suggested_key": {
+        "default": "Alt+Shift+S"
+      },
+      "description": "Smart-save current tab"
+    },
+    "smart-save-clipboard": {
+      "suggested_key": {
+        "default": "Alt+Shift+V"
+      },
+      "description": "Smart-save link from clipboard"
+    },
+    "_execute_action": {
+      "suggested_key": {
+        "default": "Alt+Shift+B"
+      }
+    }
+  }
+}
