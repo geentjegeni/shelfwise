@@ -2,6 +2,8 @@
 
 Copy-paste these into the Chrome Web Store developer dashboard.
 
+> **Note:** Don't list AI provider brand names in the store description. v1.0.0 was rejected for "Keyword Spam" (Yellow Argon) because it named six providers.
+
 ## Store listing tab
 
 **Name:** Shelfwise
@@ -17,7 +19,7 @@ AI organizes your bookmarks into tidy folders and auto-files new links. Free AI 
 
 Messy bookmarks → tidy folders in 30 seconds.
 
-Shelfwise uses AI to organize your whole bookmarks bar, and automatically files every new link into the right folder. It works with free AI keys, runs entirely in your browser, and is open source.
+Shelfwise uses AI to organize your whole bookmarks bar, and automatically files every new link into the right folder. It works with free AI options, runs entirely in your browser, and is open source.
 
 ✨ ORGANIZE EVERYTHING
 • One click: AI designs a clean folder structure and sorts every bookmark
@@ -30,11 +32,10 @@ Shelfwise uses AI to organize your whole bookmarks bar, and automatically files 
 • On X (Twitter): a small button on every post files it into the right folder, using the post's text so it's sorted properly
 • Already bookmarked? It won't create a duplicate
 
-🆓 FREE AI OPTIONS: BRING YOUR OWN KEY
-• Google Gemini (free tier, recommended), Groq (free tier), OpenRouter (free models)
-• Or paid providers at roughly 1–2¢ per full organize: DeepSeek, OpenAI, Mistral
-• Or any OpenAI-compatible endpoint
-• Built-in model picker with recommendations, plus "Refresh models" to always see each provider's current lineup
+🆓 BRING YOUR OWN AI KEY
+• Works with popular AI providers, including several with free tiers
+• Settings shows which options are free and which cost about a cent per organize
+• Built-in recommendations help you pick a model, and the list stays up to date
 
 🔒 PRIVATE BY DESIGN
 • No servers, no accounts, no analytics, no tracking
