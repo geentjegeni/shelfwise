@@ -140,6 +140,17 @@ tests/                   unit tests and the chrome mock
 
 After editing, click the reload icon on the extension card in `chrome://extensions`.
 
+### Promo video
+
+The launch video is plain HTML ([`promo/motion.html`](promo/motion.html)): one container morphs through the real product flow, and every frame is a pure function of time. `promo/render.mjs` drives headless Chrome frame by frame, encodes with ffmpeg and mixes the audio cues the page declares. It needs Chrome and ffmpeg on your PATH.
+
+```sh
+node promo/render.mjs promo/shelfwise-demo.mp4 --page motion.html --poster 10.6
+node promo/render.mjs promo/shelfwise-square.mp4 --page "motion.html?size=square" --width 1080 --height 1080 --poster 10.6
+```
+
+Open `promo/motion.html` in a browser to preview it live, or add `?t=12` to freeze one moment. Music: "Happy Beats / Business Moves Vol. 1" by Sascha Ende, [ende.app](https://ende.app/en) (CC BY 4.0). Sound effects: Kenney and unicae_games (CC0), from the [brag](https://github.com/latent-spaces/brag) library. Details in [`promo/audio/CREDITS.md`](promo/audio/CREDITS.md).
+
 ## Roadmap
 
 - **Hosted tier**: an optional subscription for people who do not want to manage an API key, with the same privacy guarantees.

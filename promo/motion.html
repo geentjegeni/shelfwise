@@ -1,0 +1,739 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Shelfwise motion demo</title>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;600&family=Red+Hat+Text:wght@400;500&family=Red+Hat+Mono:wght@500&display=block" rel="stylesheet">
+<!--
+  Shelfwise launch video, "shape-shifter" cut.
+  One container morphs through the real product flow. Every frame is a pure
+  function of time: window.__render(t). Rendered by promo/render.mjs.
+  Sizes: 1920x1080 by default, ?size=square for 1080x1080.
+  Audio cues are exported on window.__audio and mixed by render.mjs.
+-->
+<style>
+  :root {
+    --paper: oklch(96% 0.011 85); --paper-2: oklch(99.5% 0.005 85); --paper-3: oklch(92% 0.016 85);
+    --ink: oklch(18% 0.006 60); --ink-2: oklch(28% 0.008 60); --muted: oklch(46% 0.012 60); --rule: oklch(88% 0.013 85);
+    --accent: oklch(70% 0.19 40); --accent-soft: oklch(91% 0.05 50);
+    --green: oklch(48% 0.11 150); --green-soft: oklch(92% 0.04 150);
+    --on-dark: oklch(97% 0.006 85); --on-dark-2: oklch(78% 0.012 85);
+    --display: "Red Hat Display", system-ui, sans-serif; --body: "Red Hat Text", system-ui, sans-serif; --mono: "Red Hat Mono", ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { overflow: hidden; background: var(--paper); font-family: var(--body); color: var(--ink); -webkit-font-smoothing: antialiased; }
+  #stage { position: absolute; left: 0; top: 0; overflow: hidden; background: var(--paper); }
+  #world { position: absolute; inset: 0; transform-origin: 0 0; }
+  .abs { position: absolute; }
+
+  #shell { position: absolute; overflow: hidden;
+    box-shadow: 0 1px 2px oklch(18% 0.006 60 / 0.08), 0 30px 60px -28px oklch(18% 0.006 60 / 0.45), 0 0 0 1px oklch(18% 0.006 60 / 0.06); }
+  #skin { position: absolute; inset: 0; }
+  .layer { position: absolute; left: 50%; top: 50%; visibility: hidden; }
+
+  /* shared bits */
+  .display { font-family: var(--display); font-weight: 600; letter-spacing: -0.03em; line-height: 1.02; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; height: 56px; padding: 0 26px; border-radius: 10px;
+    font: 500 20px/1 var(--body); color: var(--ink); background: var(--paper-2); border: 1px solid var(--rule); white-space: nowrap; }
+  .btn.primary { background: var(--accent); border-color: color-mix(in oklab, var(--accent) 78%, var(--ink)); }
+  .chip { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--rule);
+    background: var(--paper-2); font: 500 17px/1 var(--body); color: var(--ink-2); white-space: nowrap; }
+  .chip i { width: 14px; height: 14px; border-radius: 4px; flex-shrink: 0; }
+  .chip.big { height: 52px; padding: 0 20px; gap: 10px; font-size: 22px; color: var(--ink); border-radius: 10px; }
+  .fold { width: 22px; height: 22px; flex-shrink: 0; }
+  svg { display: block; }
+
+  /* S0 / S6 bookmarks bar */
+  .bar { width: 940px; height: 290px; padding: 30px 34px; }
+  .bar .top { display: flex; align-items: center; justify-content: space-between; }
+  .bar .label { font: 500 18px/1 var(--body); color: var(--muted); margin-bottom: 10px; }
+  .bar h2 { font-size: 46px; }
+  .ext { width: 60px; height: 60px; border-radius: 14px; overflow: hidden; flex-shrink: 0; }
+  .chips { position: relative; height: 128px; margin-top: 22px; overflow: hidden; }
+  .chips .chip { position: absolute; left: 0; top: 0; }
+
+  /* S1 popup */
+  .popup { width: 480px; height: 316px; padding: 28px; }
+  .popup .head { display: flex; align-items: center; gap: 14px; margin-bottom: 26px; }
+  .popup .head .ico { width: 40px; height: 40px; border-radius: 10px; overflow: hidden; }
+  .popup .head b { font: 600 26px/1 var(--display); letter-spacing: -0.02em; }
+  .popup .btn { width: 100%; margin-bottom: 14px; justify-content: flex-start; }
+
+  /* S2 intro */
+  .intro { width: 780px; height: 440px; padding: 40px 44px; }
+  .intro h2 { font-size: 42px; max-width: 14ch; }
+  .stats { display: flex; gap: 56px; margin-top: 30px; }
+  .stats div b { display: block; font: 600 64px/1 var(--display); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+  .stats div span { font: 500 18px/1 var(--body); color: var(--muted); }
+  .intro .foot { position: absolute; left: 44px; right: 44px; bottom: 40px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+  .sent { display: flex; align-items: center; gap: 12px; font: 400 19px/1.35 var(--body); color: var(--ink-2); max-width: 360px; }
+  .sent svg { width: 26px; height: 26px; flex-shrink: 0; color: var(--green); }
+
+  /* dark pills */
+  .pill { display: flex; align-items: center; gap: 18px; padding: 0 36px; color: var(--on-dark); font: 500 28px/1 var(--body); white-space: nowrap; }
+  .pill b { font-weight: 600; font-family: var(--display); letter-spacing: -0.02em; }
+  .pill .dot { width: 44px; height: 44px; border-radius: 50%; background: var(--accent); display: grid; place-items: center; flex-shrink: 0; color: var(--ink); }
+  .pill .dot svg { width: 24px; height: 24px; }
+  .progress { position: absolute; left: 36px; right: 36px; bottom: 18px; height: 5px; border-radius: 3px; background: oklch(32% 0.008 60); overflow: hidden; }
+  .progress i { position: absolute; left: 0; top: 0; bottom: 0; width: 100%; background: var(--accent); transform-origin: left; }
+  .swap { position: relative; height: 34px; flex: 1; overflow: hidden; }
+  .swap > span { position: absolute; left: 0; top: 0; white-space: nowrap; }
+  .spinner { width: 34px; height: 34px; border-radius: 50%; border: 4px solid oklch(36% 0.008 60); border-top-color: var(--accent); flex-shrink: 0; }
+  .undo { height: 46px; padding: 0 20px; border-radius: 8px; border: 1.5px solid oklch(70% 0.012 85); font: 500 20px/43px var(--body); color: var(--on-dark); }
+
+  /* S4 review */
+  .review { width: 960px; height: 640px; padding: 34px 38px; }
+  .review .top { display: flex; align-items: baseline; justify-content: space-between; }
+  .review h2 { font-size: 38px; }
+  .review .meta { font: 500 19px/1 var(--body); color: var(--muted); }
+  .tiles { position: absolute; left: 38px; right: 38px; top: 102px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .tile { position: relative; height: 196px; padding: 20px 22px; border-radius: 12px; background: var(--paper); border: 1px solid var(--rule); }
+  .tile .name { display: flex; align-items: center; gap: 10px; font: 500 21px/1 var(--body); }
+  .tile .count { margin-top: 16px; font: 600 50px/1 var(--display); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+  .tile .count small { font: 500 17px/1 var(--body); letter-spacing: 0; color: var(--muted); margin-left: 6px; }
+  .tile ul { list-style: none; margin-top: 14px; font: 400 16px/1.45 var(--body); color: var(--muted); }
+  .tile li { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .review .foot { position: absolute; left: 38px; right: 38px; bottom: 30px; display: flex; align-items: center; justify-content: space-between; }
+  .review .foot .note { font: 400 19px/1 var(--body); color: var(--muted); }
+  .review .foot .btns { display: flex; gap: 12px; }
+  #flyers { position: absolute; inset: 0; pointer-events: none; }
+  .fly { position: absolute; left: 0; top: 0; }
+  .drag { position: absolute; left: 0; top: 0; box-shadow: 0 18px 30px -14px oklch(18% 0.006 60 / 0.5); }
+
+  /* S7 post */
+  .post { width: 780px; height: 340px; padding: 34px 38px; }
+  .post .who { display: flex; align-items: center; gap: 14px; }
+  .avatar { width: 52px; height: 52px; border-radius: 50%; background: var(--accent-soft); display: grid; place-items: center; font: 600 20px/1 var(--display); }
+  .post .who b { display: block; font: 600 21px/1.1 var(--body); }
+  .post .who span { font: 400 17px/1.3 var(--body); color: var(--muted); }
+  .post p { margin-top: 22px; font: 400 27px/1.35 var(--body); max-width: 30ch; }
+  .post .actions { position: absolute; left: 38px; right: 38px; bottom: 30px; display: flex; align-items: center; gap: 40px; color: var(--muted); font: 500 18px/1 var(--body); }
+  .post .actions span { display: flex; align-items: center; gap: 8px; }
+  .post .actions svg { width: 22px; height: 22px; }
+  .save { margin-left: auto; display: flex; align-items: center; gap: 10px; height: 50px; padding: 0 20px 0 16px; border-radius: 25px; border: 1px solid var(--rule); color: var(--ink); background: var(--paper-2); font-size: 20px; }
+  .save .on { display: none; }
+
+  /* S9 shortcut */
+  .short { width: 640px; height: 280px; padding: 34px 38px; }
+  .short .label { font: 500 20px/1 var(--body); color: var(--muted); }
+  .keys { display: flex; align-items: center; gap: 14px; margin-top: 22px; }
+  .keys em { font: 500 26px/1 var(--body); color: var(--muted); font-style: normal; }
+  .key { min-width: 86px; height: 74px; padding: 0 20px; border-radius: 12px; display: grid; place-items: center; font: 500 26px/1 var(--mono);
+    background: var(--paper-2); border: 1px solid var(--rule); box-shadow: 0 5px 0 var(--rule), 0 6px 0 oklch(80% 0.014 85); }
+  .result { margin-top: 30px; display: inline-flex; align-items: center; gap: 10px; height: 48px; padding: 0 16px; border-radius: 8px; background: var(--green-soft); font: 500 21px/1 var(--body); white-space: nowrap; }
+  .result svg { width: 22px; height: 22px; color: var(--green); }
+
+  /* S11 logo */
+  #wordmark { font: 600 76px/1 var(--display); letter-spacing: -0.035em; white-space: nowrap; }
+  #storepill { display: flex; align-items: center; gap: 12px; height: 58px; padding: 0 24px; border-radius: 10px; background: var(--accent);
+    border: 1px solid color-mix(in oklab, var(--accent) 78%, var(--ink)); font: 500 23px/1 var(--body); white-space: nowrap; }
+  #storepill svg { width: 24px; height: 24px; }
+
+  /* step rail */
+  #rail { display: flex; gap: 48px; font: 500 26px/1 var(--body); }
+  #rail div { position: relative; padding-bottom: 14px; color: var(--muted); }
+  #rail div i { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; border-radius: 2px; background: var(--rule); overflow: hidden; }
+  #rail div i b { position: absolute; inset: 0; background: var(--accent); transform-origin: left; transform: scaleX(0); }
+
+  #cursor { position: absolute; left: 0; top: 0; width: 34px; height: 40px; pointer-events: none; z-index: 50; }
+  #ripple { position: absolute; left: 0; top: 0; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%; border: 3px solid var(--accent); opacity: 0; z-index: 49; }
+
+  /* square cut: narrower cards so the camera can come closer and text stays phone-legible */
+  .sq .bar { width: 760px; height: 340px; }
+  .sq .chips { height: 176px; }
+  .sq .bar h2 { font-size: 42px; }
+  .sq .review { width: 820px; height: 560px; }
+  .sq .tile { height: 168px; }
+  .sq .tile ul { display: none; }
+  .sq .tile .count { font-size: 58px; margin-top: 22px; }
+  .sq .post { width: 680px; height: 370px; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <linearGradient id="ig" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6366F1"/><stop offset="1" stop-color="#4338CA"/></linearGradient>
+    <symbol id="logo" viewBox="0 0 100 100">
+      <rect width="100" height="100" rx="23" fill="url(#ig)"/>
+      <path d="M27 25a5 5 0 0 1 5-5h24a5 5 0 0 1 5 5v55L44 63 27 80z" fill="#fff"/>
+      <path d="M71 14Q73.2 28.8 88 31Q73.2 33.2 71 48Q68.8 33.2 54 31Q68.8 28.8 71 14z" fill="#FBBF24" stroke="#4F46E5" stroke-width="3.5" paint-order="stroke"/>
+      <path d="M79 48.5Q80 55 86.5 56Q80 57 79 63.5Q78 57 71.5 56Q78 55 79 48.5z" fill="#FBBF24"/>
+    </symbol>
+    <symbol id="folder" viewBox="0 0 24 24"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2.2h8.4A1.5 1.5 0 0 1 21 8.7v9.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+    <symbol id="bmplus" viewBox="0 0 24 24"><path d="M6.5 4.5h11v15.5L12 16l-5.5 4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 7.5v5M9.5 10h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="chrome" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 8.5h8M9 13.8L5 6.8M15 13.8l-4 7" stroke="currentColor" stroke-width="1.8"/></symbol>
+  </defs>
+</svg>
+
+<div id="stage">
+ <div id="world">
+  <div id="shell">
+    <div id="skin"></div>
+
+    <!-- S0 bar before -->
+    <div class="layer bar" id="L-bar0">
+      <div class="top">
+        <div><div class="label">Bookmarks bar</div><h2 class="display"><span id="c-bm">0</span> bookmarks. Zero order.</h2></div>
+        <div class="ext" id="t-ext"><svg width="60" height="60"><use href="#logo"/></svg></div>
+      </div>
+      <div class="chips" id="chips0"></div>
+    </div>
+
+    <!-- S1 popup -->
+    <div class="layer popup" id="L-popup">
+      <div class="head"><div class="ico"><svg width="40" height="40"><use href="#logo"/></svg></div><b>Shelfwise</b></div>
+      <div class="btn"><svg class="fold"><use href="#bmplus"/></svg>Smart-save this tab</div>
+      <div class="btn primary" id="t-organize"><svg class="fold"><use href="#folder"/></svg>Organize all bookmarks…</div>
+    </div>
+
+    <!-- S2 intro -->
+    <div class="layer intro" id="L-intro">
+      <h2 class="display">Let AI tidy up your bookmarks</h2>
+      <div class="stats"><div><b>87</b><span>links</span></div><div><b>2</b><span>folders</span></div></div>
+      <div class="foot">
+        <div class="sent"><svg><use href="#lock"/></svg><span>What gets sent: titles + URLs only, to your provider</span></div>
+        <div class="btn primary" id="t-generate">Generate plan</div>
+      </div>
+    </div>
+
+    <!-- S3 working pill -->
+    <div class="layer pill" id="L-work" style="width:760px;height:104px">
+      <div class="spinner" id="spin1"></div>
+      <div class="swap">
+        <span id="w1">Designing your folders</span>
+        <span id="w2">Sorting <b id="c-sort">0</b> links into 6 folders</span>
+      </div>
+      <div class="progress"><i id="prog"></i></div>
+    </div>
+
+    <!-- S4 review -->
+    <div class="layer review" id="L-review">
+      <div class="top"><h2 class="display">Proposed structure</h2><div class="meta">6 folders</div></div>
+      <div class="tiles" id="tiles"></div>
+      <div class="foot">
+        <div class="note">Nothing moves until you apply</div>
+        <div class="btns"><div class="btn">Regenerate</div><div class="btn primary" id="t-apply">Apply</div></div>
+      </div>
+      <div id="flyers"></div>
+      <div class="chip drag" id="dragchip"><i style="background:oklch(70% 0.12 300)"></i>Figma shortcuts</div>
+    </div>
+
+    <!-- S5 applied pill -->
+    <div class="layer pill" id="L-applied" style="width:760px;height:104px">
+      <div class="spinner" id="spin2"></div>
+      <div class="dot" id="okdot"><svg><use href="#check"/></svg></div>
+      <div class="swap"><span id="a2">Your bookmarks are organized</span></div>
+      <div class="undo" id="undo">Undo</div>
+    </div>
+
+    <!-- S6 bar after -->
+    <div class="layer bar" id="L-bar1">
+      <div class="top">
+        <div><div class="label">Bookmarks bar</div><h2 class="display">87 bookmarks. Six folders.</h2></div>
+        <div class="ext"><svg width="60" height="60"><use href="#logo"/></svg></div>
+      </div>
+      <div class="chips" id="chips1"></div>
+    </div>
+
+    <!-- S7 post -->
+    <div class="layer post" id="L-post">
+      <div class="who"><div class="avatar">PL</div><div><b>Palette Lab</b><span>@palettelab_demo</span></div></div>
+      <p>12 free tools for checking color contrast, all in one thread.</p>
+      <div class="actions">
+        <span><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>24</span>
+        <span><svg viewBox="0 0 24 24"><path d="M6 8h11l-3-3M18 16H7l3 3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>81</span>
+        <span><svg viewBox="0 0 24 24"><path d="M12 19s-7-4.4-7-9.5A4 4 0 0 1 12 7a4 4 0 0 1 7 2.5C19 14.6 12 19 12 19z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>312</span>
+        <div class="save" id="t-save"><svg class="off" style="width:24px;height:24px"><use href="#bmplus"/></svg><svg class="on" style="width:24px;height:24px"><use href="#check"/></svg>Smart save</div>
+      </div>
+    </div>
+
+    <!-- S8 saved pill -->
+    <div class="layer pill" id="L-saved" style="width:560px;height:104px">
+      <div class="dot"><svg><use href="#folder"/></svg></div>
+      <span>Saved to <b>Design</b></span>
+    </div>
+
+    <!-- S9 shortcut -->
+    <div class="layer short" id="L-short">
+      <div class="label">Smart-save this tab, from anywhere</div>
+      <div class="keys"><div class="key" id="k1">Alt</div><em>+</em><div class="key" id="k2">Shift</div><em>+</em><div class="key" id="k3">S</div></div>
+      <div class="result" id="result"><svg><use href="#check"/></svg>Saved “Tao of Node” to Reading</div>
+    </div>
+
+    <!-- S10 privacy pill -->
+    <div class="layer pill" id="L-private" style="width:920px;height:112px;font-size:32px">
+      <div class="dot"><svg><use href="#lock"/></svg></div>
+      <span><b id="p1">Your key.</b> <b id="p2">Your browser.</b> <b id="p3">No Shelfwise servers.</b></span>
+    </div>
+
+    <!-- S11 logo -->
+    <div class="layer" id="L-logo" style="width:220px;height:220px">
+      <svg width="220" height="220" viewBox="0 0 100 100">
+        <path id="ribbon" d="M27 25a5 5 0 0 1 5-5h24a5 5 0 0 1 5 5v55L44 63 27 80z" fill="#fff"/>
+        <g id="sparkbig"><path d="M71 14Q73.2 28.8 88 31Q73.2 33.2 71 48Q68.8 33.2 54 31Q68.8 28.8 71 14z" fill="#FBBF24" stroke="#4F46E5" stroke-width="3.5" paint-order="stroke"/></g>
+        <g id="sparksmall"><path d="M79 48.5Q80 55 86.5 56Q80 57 79 63.5Q78 57 71.5 56Q78 55 79 48.5z" fill="#FBBF24"/></g>
+      </svg>
+    </div>
+  </div>
+
+  <div class="abs" id="wordmark">Shelfwise</div>
+  <div class="abs" id="storepill"><svg><use href="#chrome"/></svg>Free on the Chrome Web Store</div>
+ </div>
+
+  <div class="abs" id="rail">
+    <div>Organize<i><b></b></i></div><div>Review<i><b></b></i></div><div>Apply<i><b></b></i></div><div>Auto-file<i><b></b></i></div><div>Private<i><b></b></i></div>
+  </div>
+
+  <div id="ripple"></div>
+  <svg id="cursor" viewBox="0 0 34 40"><path d="M3 2.5v28.5l7.6-7.2 5.2 11.9 5-2.2-5.2-11.7H26z" fill="oklch(18% 0.006 60)" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/></svg>
+</div>
+
+<script>
+// ------------------------------------------------------------------ setup
+const qs = new URLSearchParams(location.search);
+// ?size=square for 1080x1080 (one parameter: an "&" breaks some Windows node shims)
+const SIZES = { wide: [1920, 1080], square: [1080, 1080] };
+const SQ = qs.get("size") === "square";
+const [W, H] = SQ ? SIZES.square : SIZES.wide;
+if (SQ) document.body.classList.add("sq");
+const $ = (id) => document.getElementById(id);
+const stage = $("stage"), shell = $("shell"), skin = $("skin");
+stage.style.width = W + "px"; stage.style.height = H + "px";
+document.documentElement.style.width = document.body.style.width = W + "px";
+document.documentElement.style.height = document.body.style.height = H + "px";
+const CX = W / 2, CY = SQ ? H / 2 - 14 : H / 2 - 34;
+
+// ------------------------------------------------------------------ math
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, p) => a + (b - a) * p;
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const eOut = (p) => 1 - Math.pow(1 - p, 3);
+const eOutQ = (p) => 1 - Math.pow(1 - p, 5);
+const eInOut = (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
+const eSpring = (p) => (p >= 1 ? 1 : 1 - Math.exp(-6.5 * p) * Math.cos(9 * p));
+
+// ------------------------------------------------------------------ timeline (seconds)
+// Music is 120 BPM with downbeats at 0.02 + 0.5k; clicks and payoffs sit on the grid.
+// Each state: when the shell starts morphing into it, its size (sq: square-cut size), radius and surface.
+const S = [
+  { id: "bar0",    t: 0,     w: 940, h: 290, sq: [760, 340], r: 22, dark: 0 },
+  { id: "popup",   t: 1.87,  w: 480, h: 316, r: 20, dark: 0 },
+  { id: "intro",   t: 2.87,  w: 780, h: 440, r: 22, dark: 0 },
+  { id: "work",    t: 4.87,  w: 760, h: 104, r: 52, dark: 1 },
+  { id: "review",  t: 7.37,  w: 960, h: 640, sq: [820, 560], r: 22, dark: 0 },
+  { id: "applied", t: 10.87, w: 760, h: 104, r: 52, dark: 1 },
+  { id: "bar1",    t: 12.37, w: 940, h: 290, sq: [760, 340], r: 22, dark: 0 },
+  { id: "post",    t: 14.37, w: 780, h: 340, sq: [680, 370], r: 22, dark: 0 },
+  { id: "saved",   t: 15.87, w: 560, h: 104, r: 52, dark: 1 },
+  { id: "short",   t: 16.97, w: 640, h: 280, r: 22, dark: 0 },
+  { id: "private", t: 19.07, w: 920, h: 112, r: 56, dark: 1 },
+  { id: "logo",    t: 21.02, w: 220, h: 220, r: 50, dark: 2 },
+];
+S.forEach((s) => { if (SQ && s.sq) [s.w, s.h] = s.sq; });
+const MORPH = 0.5;
+const TOTAL = 24.5;
+const RAIL = [["Organize", 1.87, 7.37], ["Review", 7.37, 10.87], ["Apply", 10.87, 14.37], ["Auto-file", 14.37, 19.07], ["Private", 19.07, 21.02]];
+const CLICKS = [1.77, 2.77, 4.77, 9.57, 10.77, 15.52];
+const T_DROP = 10.32;          // dragged link released on Design
+const T_DONE = 11.27;          // apply finished
+const T_KEYS = [17.52, 17.65, 17.77];
+
+// camera: each state is framed to fill the screen like the reference (small pills get big)
+function zOf(i) {
+  const st = S[i];
+  if (st.id === "logo") return Math.min(1.5, (H - 200) / 560);
+  const fw = W > H ? 0.66 : 0.88;
+  return Math.min(fw * W / st.w, 0.74 * H / st.h, W > H ? 1.6 : 1.45);
+}
+let Z = 1;
+const toScreen = (x, y) => [CX + (x - CX) * Z, CY + (y - CY) * Z];
+
+// ------------------------------------------------------------------ content data
+const MESS = [
+  ["New folder", 0], ["Pricing, Example", 1], ["awesome-tools/readme", 2], ["Untitled", 3], ["Tao of Node", 4], ["DevToys", 5],
+  ["Hacker News", 6], ["Used car listing", 7], ["Untitled", 3], ["Figma shortcuts", 8], ["New folder", 0], ["CSS Grid Generator", 9],
+  ["Flight deals", 10], ["cmdk, npm", 11], ["Untitled", 3], ["Q3 planning doc", 12], ["Color contrast checker", 13], ["Free online course", 14],
+  ["Sourdough guide", 15], ["Untitled", 3], ["React docs", 5], ["Gift ideas", 7], ["Weekly planner", 12], ["New folder", 0],
+];
+const DOTS = ["oklch(80% 0.1 85)", "oklch(64% 0.17 25)", "oklch(30% 0.01 60)", "oklch(62% 0.15 300)", "oklch(60% 0.13 150)", "oklch(62% 0.12 230)",
+  "oklch(70% 0.16 50)", "oklch(66% 0.17 40)", "oklch(70% 0.12 300)", "oklch(64% 0.13 180)", "oklch(60% 0.12 250)", "oklch(58% 0.14 10)",
+  "oklch(46% 0.09 260)", "oklch(64% 0.15 140)", "oklch(68% 0.15 330)", "oklch(72% 0.13 95)"];
+const FOLDERS = [
+  { name: "Developer tools", n: 18, links: ["DevToys", "cmdk, npm", "CSS Grid Generator"] },
+  { name: "Reading", n: 14, links: ["Tao of Node", "Hacker News"] },
+  { name: "Design", n: 11, links: ["Color contrast checker"] },
+  { name: "Work", n: 21, links: ["Q3 planning doc", "Pricing, Example"] },
+  { name: "Shopping", n: 9, links: ["Used car listing", "Flight deals"] },
+  { name: "Learning", n: 14, links: ["Free online course", "Figma shortcuts", "Sourdough guide"] },
+];
+const FLIGHTS = [];
+FOLDERS.forEach((f, fi) => f.links.forEach((l) => FLIGHTS.push({ label: l, fi, dot: DOTS[(MESS.find((m) => m[0] === l) || [0, 0])[1]] })));
+FLIGHTS.sort((a, b) => ((a.label.length * 7 + a.fi * 3) % 11) - ((b.label.length * 7 + b.fi * 3) % 11));
+const T_PILE = 7.62, T_FLY = 7.95, FLY_GAP = 0.085, FLY_DUR = 0.42;
+const landAt = (k) => T_FLY + k * FLY_GAP + FLY_DUR;
+
+// ------------------------------------------------------------------ build DOM
+function chipEl(label, dot, folder) {
+  const c = document.createElement("div");
+  c.className = folder ? "chip big" : "chip";
+  c.innerHTML = folder ? `<svg class="fold"><use href="#folder"/></svg>${label}` : `<i style="background:${dot}"></i>${label}`;
+  return c;
+}
+let chips0 = [], chips1 = [], tiles = [], flyers = [];
+const WRAP = () => (SQ ? 692 : 872);
+function build() {
+  // messy bar: crammed, overlapping, tilted, the last row spilling out of view
+  const box0 = $("chips0");
+  let x = 0, row = 0;
+  MESS.forEach(([label, d], i) => {
+    const c = chipEl(label, DOTS[d]);
+    box0.appendChild(c);
+    const w = c.offsetWidth;
+    if (x + w > WRAP() + 30) { x = row % 2 === 0 ? 26 : -12; row++; }
+    c._x = x; c._y = row * 46 + ((i * 13) % 7) - 3; c._rot = (((i * 37) % 11) - 5) * 0.9;
+    x += w - 16 + ((i * 7) % 4) * 3;
+    chips0.push(c);
+  });
+  // tidy bar: big folder chips, wrapped
+  const box1 = $("chips1");
+  let x1 = 0, r1 = 0;
+  FOLDERS.forEach((f) => {
+    const c = chipEl(f.name, null, true);
+    box1.appendChild(c);
+    if (x1 + c.offsetWidth > WRAP()) { x1 = 0; r1++; }
+    c._x = x1; c._y = r1 * 64 + 4; x1 += c.offsetWidth + 12;
+    chips1.push(c);
+  });
+  // review tiles
+  const grid = $("tiles");
+  FOLDERS.forEach((f) => {
+    const t = document.createElement("div");
+    t.className = "tile";
+    t.innerHTML = `<div class="name"><svg class="fold"><use href="#folder"/></svg>${f.name}</div><div class="count"><span>0</span><small>links</small></div><ul></ul>`;
+    grid.appendChild(t);
+    tiles.push(t);
+  });
+  const fl = $("flyers");
+  FLIGHTS.forEach((f) => { const c = chipEl(f.label, f.dot); c.classList.add("fly"); fl.appendChild(c); flyers.push(c); });
+}
+
+// ------------------------------------------------------------------ geometry
+const layerOf = (id) => $("L-" + id);
+function shellBox(i) { const s = S[i]; return { w: s.w, h: s.h, x: CX - s.w / 2, y: (s.id === "logo" ? CY - 70 : CY) - s.h / 2 }; }
+const TGT = {};
+function measure() {
+  $("world").style.transform = "none";
+  S.forEach((s) => { const el = layerOf(s.id); el.style.visibility = "visible"; el.style.transform = "translate(-50%,-50%)"; });
+  const settle = (i) => { const b = shellBox(i); Object.assign(shell.style, { left: b.x + "px", top: b.y + "px", width: b.w + "px", height: b.h + "px" }); };
+  const idx = (id) => S.findIndex((s) => s.id === id);
+  const at = (state, id, dx = 0, dy = 0) => { settle(idx(state)); const r = $(id).getBoundingClientRect(); return [r.left + r.width / 2 + dx, r.top + r.height / 2 + dy]; };
+  TGT.ext = at("bar0", "t-ext", 4, 6);
+  TGT.organize = at("popup", "t-organize", 60, 4);
+  TGT.generate = at("intro", "t-generate", 10, 4);
+  TGT.apply = at("review", "t-apply", 6, 4);
+  TGT.save = at("post", "t-save", -30, 4);
+  settle(idx("review"));
+  const lr = layerOf("review").getBoundingClientRect();
+  TGT.reviewOrigin = [lr.left, lr.top];
+  TGT.reviewSize = [lr.width, lr.height];
+  TGT.tiles = tiles.map((t) => { const r = t.getBoundingClientRect(); return [r.left - lr.left, r.top - lr.top, r.width, r.height]; });
+  S.forEach((s) => (layerOf(s.id).style.visibility = "hidden"));
+}
+
+// ------------------------------------------------------------------ cursor: present only when it is about to act
+let CUR = [], CVIS = [];
+function cursorKeys() {
+  const r = TGT.reviewOrigin, lt = TGT.tiles;
+  const learn = SQ ? [r[0] + lt[5][0] + 90, r[1] + lt[5][1] + 40] : [r[0] + lt[5][0] + 80, r[1] + lt[5][1] + 132];
+  const design = [r[0] + lt[2][0] + lt[2][2] / 2, r[1] + lt[2][1] + lt[2][3] / 2];
+  TGT.learn = learn; TGT.design = design;
+  const [ex, ey] = TGT.ext, [ox, oy] = TGT.organize, [gx, gy] = TGT.generate, [ax, ay] = TGT.apply, [sx, sy] = TGT.save;
+  CUR = [
+    [0.0, ex + 220, ey + 260], [0.8, ex + 220, ey + 260], [1.62, ex, ey], [1.85, ex, ey],
+    [2.6, ox, oy], [2.95, ox, oy],
+    [3.9, gx - 150, gy + 70], [4.6, gx, gy], [5.2, gx + 40, gy + 30],
+    [8.8, learn[0] + 140, learn[1] + 90], [9.45, learn[0], learn[1]], [9.62, learn[0], learn[1]],
+    [10.25, design[0], design[1]], [10.36, design[0], design[1]], [10.68, ax, ay], [11.1, ax + 30, ay + 30],
+    [14.5, sx + 170, sy + 90], [15.38, sx, sy], [15.75, sx, sy], [16.2, sx + 40, sy + 40], [24.5, sx + 40, sy + 40],
+  ];
+  CVIS = [[0.8, 5.05], [8.8, 11.05], [14.5, 15.85]];
+}
+function cursorAt(t) {
+  let i = 0;
+  while (i < CUR.length - 2 && t > CUR[i + 1][0]) i++;
+  const a = CUR[i], b = CUR[i + 1];
+  const p = eInOut(seg(t, a[0], b[0]));
+  const arc = Math.sin(p * Math.PI) * Math.min(50, Math.hypot(b[1] - a[1], b[2] - a[2]) * 0.08);
+  return [lerp(a[1], b[1], p), lerp(a[2], b[2], p) - arc];
+}
+const cursorVis = (t) => Math.max(0, ...CVIS.map(([a, b]) => seg(t, a, a + 0.2) * (1 - seg(t, b - 0.2, b))));
+
+// ------------------------------------------------------------------ audio cues (mixed by render.mjs)
+const A = (t, src, vol = 0.65) => ({ t: Math.max(0, t), src, vol });
+const AUDIO = {
+  music: { src: "audio/music.mp3", vol: 0.34, fadeIn: 0.3, fadeOut: 1.8 },
+  cues: [
+    A(0.1, "audio/card-slide-1.ogg", 0.35),
+    ...CLICKS.map((t) => A(t - 0.01, "audio/click_002.ogg", 0.8)),
+    ...S.slice(1).map((s) => A(s.t + 0.02, "audio/card-slide-1.ogg", 0.22)),
+    A(6.05, "audio/rollover2.ogg", 0.45),
+    A(T_PILE, "audio/impactSoft_medium_001.ogg", 0.7),
+    ...FLIGHTS.map((f, k) => (k % 3 === 0 ? A(landAt(k) - 0.02, ["audio/drop_001.ogg", "audio/drop_002.ogg", "audio/drop_003.ogg"][(k / 3) % 3], 0.45) : null)).filter(Boolean),
+    A(T_DROP, "audio/drop_002.ogg", 0.7),
+    A(T_DONE, "audio/bong_001.ogg", 0.8),
+    ...FOLDERS.map((f, k) => A(12.77 + k * 0.08, "audio/impactWood_light_001.ogg", 0.35)),
+    A(16.02, "audio/bong_001.ogg", 0.75),
+    A(T_KEYS[0], "audio/keypress-005.wav", 0.9), A(T_KEYS[1], "audio/keypress-014.wav", 0.9), A(T_KEYS[2], "audio/keypress-022.wav", 0.9),
+    A(17.9, "audio/drop_001.ogg", 0.6),
+    A(19.27, "audio/impactSoft_medium_004.ogg", 0.55),
+    A(21.52, "audio/impactBell_heavy_000.ogg", 0.75),
+  ],
+};
+
+// ------------------------------------------------------------------ render
+function stateIndex(t) { let i = 0; while (i < S.length - 1 && t >= S[i + 1].t) i++; return i; }
+function surface(dark) {
+  if (dark === 0) return "var(--paper-2)";
+  if (dark === 1) return "var(--ink)";
+  return "linear-gradient(#6366F1, #4338CA)";
+}
+
+function render(t) {
+  // ---- shell geometry
+  const i = stateIndex(t), s = S[i], prev = S[Math.max(0, i - 1)];
+  const mp = i === 0 ? 1 : eInOut(seg(t, s.t, s.t + MORPH));
+  const pb = shellBox(Math.max(0, i - 1)), nb = shellBox(i);
+  const w = lerp(pb.w, nb.w, mp), h = lerp(pb.h, nb.h, mp), r = lerp(prev.r, s.r, mp);
+  const cy = lerp(pb.y + pb.h / 2, nb.y + nb.h / 2, mp);
+  const squash = i === 0 ? 0 : Math.sin(mp * Math.PI) * 0.025;
+  const intro = eOutQ(seg(t, 0, 0.45));
+  Z = lerp(zOf(Math.max(0, i - 1)), zOf(i), mp);
+  $("world").style.transform = `translate(${CX}px, ${CY}px) scale(${Z.toFixed(4)}) translate(${-CX}px, ${-CY}px)`;
+  Object.assign(shell.style, {
+    left: CX - w / 2 + "px", top: cy - h / 2 + "px", width: w + "px", height: h + "px", borderRadius: r + "px",
+    transform: `scale(${(0.9 + 0.1 * intro) * (1 - squash)}, ${(0.9 + 0.1 * intro) * (1 + squash * 0.6)})`,
+    opacity: intro,
+  });
+  // ---- surface: a light/dark change is revealed by a growing circle, never blended through grey
+  const flips = i > 0 && prev.dark !== s.dark;
+  const rv = flips ? eInOut(seg(t, s.t + 0.03, s.t + 0.28)) : 1;
+  shell.style.background = surface(flips && rv < 1 ? prev.dark : s.dark);
+  if (flips && rv < 1) {
+    skin.style.display = "block";
+    skin.style.background = surface(s.dark);
+    skin.style.clipPath = `circle(${(rv * Math.hypot(w, h) * 0.55).toFixed(1)}px at 50% 50%)`;
+  } else skin.style.display = "none";
+
+  // ---- layers: outgoing drops fast, incoming children rise in staggered; no blur, no gap
+  S.forEach((st, k) => {
+    const el = layerOf(st.id);
+    const next = S[k + 1];
+    const start = k === 0 ? 0.12 : st.t + (k > 0 && S[k - 1].dark !== st.dark ? 0.27 : 0.1);
+    const outP = next ? eOut(seg(t, next.t, next.t + 0.14)) : 0;
+    const on = t >= start && outP < 1;
+    el.style.visibility = on ? "visible" : "hidden";
+    if (!on) return;
+    el.style.opacity = (1 - outP).toFixed(3);
+    // while the shell is still growing, the incoming layer is scaled to fit inside it
+    const fit = k === i ? Math.min(1, w / st.w, h / st.h) : 1;
+    el.style.transform = `translate(-50%,-50%) scale(${(fit * (1 - 0.03 * outP)).toFixed(4)})`;
+    [...el.children].forEach((c, j) => {
+      const p = eOut(seg(t, start + j * 0.045, start + j * 0.045 + 0.34));
+      c.style.opacity = p.toFixed(3);
+      c.style.translate = `0 ${((1 - p) * 12).toFixed(2)}px`;
+    });
+  });
+
+  scenes(t);
+
+  // ---- rail
+  const rail = $("rail");
+  rail.style.opacity = seg(t, 1.95, 2.35) * (1 - seg(t, 20.8, 21.2));
+  rail.style.left = CX - rail.offsetWidth / 2 + "px"; rail.style.top = H - 92 + "px";
+  [...rail.children].forEach((d, k) => {
+    const [, a, b] = RAIL[k];
+    d.style.color = t >= a && t < b ? "var(--ink)" : t >= b ? "var(--ink-2)" : "var(--muted)";
+    d.querySelector("b").style.transform = `scaleX(${seg(t, a, b).toFixed(4)})`;
+  });
+
+  // ---- cursor and clicks (screen space, so it never scales with the camera)
+  const [x, y] = toScreen(...cursorAt(t));
+  const cur = $("cursor");
+  let press = 0;
+  CLICKS.forEach((c) => { press = Math.max(press, 1 - Math.abs(t - c) / 0.09); });
+  if (t >= 9.57 && t < T_DROP) press = 1; // holding the drag
+  cur.style.transform = `translate(${x - 3}px, ${y - 2}px) scale(${1 - 0.14 * clamp(press)})`;
+  cur.style.opacity = cursorVis(t);
+  const rip = $("ripple");
+  let rp = -1;
+  CLICKS.forEach((c) => { if (t >= c && t < c + 0.45) rp = (t - c) / 0.45; });
+  if (rp >= 0) { rip.style.opacity = (1 - rp) * 0.8 * cursorVis(t); rip.style.transform = `translate(${x}px, ${y}px) scale(${0.4 + eOut(rp) * 0.9})`; }
+  else rip.style.opacity = 0;
+}
+
+function scenes(t) {
+  // S0: chips tumble in fast, counter done early so the hook reads
+  chips0.forEach((c, k) => {
+    const p = eOutQ(seg(t, 0.12 + k * 0.022, 0.5 + k * 0.022));
+    c.style.opacity = p;
+    c.style.transform = `translate(${c._x}px, ${c._y + (1 - p) * -24}px) rotate(${c._rot + (1 - p) * (k % 2 ? 9 : -9)}deg) scale(${0.85 + 0.15 * p})`;
+  });
+  $("c-bm").textContent = Math.round(87 * eOut(seg(t, 0.15, 0.6)));
+
+  pressBtn("t-organize", t, 2.77);
+  pressBtn("t-generate", t, 4.77);
+
+  // S3: two status lines, slide swap
+  const sw = eInOut(seg(t, 6.05, 6.3));
+  slide("w1", -sw); slide("w2", 1 - sw);
+  $("c-sort").textContent = Math.round(87 * eOut(seg(t, 6.15, 6.95)));
+  $("prog").style.transform = `scaleX(${eInOut(seg(t, 5.0, 7.3)).toFixed(4)})`;
+  $("spin1").style.transform = `rotate(${t * 400}deg)`;
+
+  // S4: a pile in the empty card, chips fly to their folder; a tile appears with its first chip
+  const o = TGT.tiles, [lw, lh] = TGT.reviewSize;
+  const landed = FOLDERS.map(() => []);
+  flyers.forEach((c, k) => {
+    const f = FLIGHTS[k], tile = o[f.fi];
+    const startX = lw / 2 - 120 + ((k * 97) % 160) - 80, startY = lh / 2 - 30 + ((k * 53) % 90) - 45;
+    const endX = tile[0] + 24, endY = tile[1] + tile[3] * 0.55;
+    const appear = eOutQ(seg(t, T_PILE + k * 0.015, T_PILE + 0.28 + k * 0.015));
+    const ft = T_FLY + k * FLY_GAP;
+    const p = eInOut(seg(t, ft, ft + FLY_DUR));
+    const arc = Math.sin(p * Math.PI) * -60;
+    c.style.opacity = (appear * (1 - seg(t, ft + FLY_DUR - 0.08, ft + FLY_DUR + 0.04))).toFixed(3);
+    c.style.transform = `translate(${lerp(startX, endX, p)}px, ${lerp(startY, endY, p) + arc}px) rotate(${(1 - p) * (((k * 29) % 13) - 6)}deg) scale(${lerp(1, 0.75, p)})`;
+    if (t >= landAt(k)) landed[f.fi].push(landAt(k));
+  });
+  tiles.forEach((tile, k) => {
+    const f = FOLDERS[k];
+    const mine = FLIGHTS.map((x, j) => (x.fi === k ? landAt(j) : null)).filter((x) => x !== null).sort((a, b) => a - b);
+    const first = mine[0] - 0.06, last = mine[mine.length - 1];
+    const tin = eOut(seg(t, first, first + 0.3));
+    tile.style.opacity = tin.toFixed(3);
+    // count tweens toward the share of links that has landed
+    let n = Math.max(t >= first ? 1 : 0, Math.round(f.n * clamp(eInOut(seg(t, mine[0] - 0.1, last + 0.3)))));
+    let links = f.links.slice(0, landed[k].length);
+    if (k === 5) { links = links.filter((l) => !(l === "Figma shortcuts" && t >= 9.57)); if (t >= T_DROP) n -= Math.round(eOut(seg(t, T_DROP, T_DROP + 0.25))); }
+    if (k === 2 && t >= T_DROP) { n += Math.round(eOut(seg(t, T_DROP, T_DROP + 0.25))); links = ["Figma shortcuts", ...links]; }
+    tile.querySelector(".count span").textContent = n;
+    tile.querySelector("ul").innerHTML = links.slice(-3).map((l) => `<li>${l}</li>`).join("");
+    const lastLand = Math.max(0, ...landed[k]);
+    const bump = lastLand ? Math.max(0, 1 - (t - lastLand) / 0.25) : 0;
+    const dropBump = k === 2 ? Math.max(0, 1 - Math.abs(t - (T_DROP + 0.05)) / 0.2) : 0;
+    tile.style.transform = `translateY(${(1 - tin) * 10}px) scale(${1 + 0.025 * Math.max(bump, dropBump)})`;
+    const target = k === 2 && t > 9.75 && t < T_DROP + 0.25;
+    tile.style.borderColor = target ? "var(--accent)" : "";
+    tile.style.background = target ? "var(--accent-soft)" : "";
+  });
+  const dc = $("dragchip");
+  if (t >= 9.57 && t < T_DROP + 0.08) {
+    const [x, y] = cursorAt(t);
+    const lift = eOut(seg(t, 9.57, 9.72));
+    dc.style.opacity = 1 - seg(t, T_DROP, T_DROP + 0.08);
+    dc.style.transform = `translate(${x - TGT.reviewOrigin[0] - 40}px, ${y - TGT.reviewOrigin[1] - 22}px) rotate(${-3 * lift}deg) scale(${1 + 0.06 * lift})`;
+  } else dc.style.opacity = 0;
+  pressBtn("t-apply", t, 10.77);
+
+  // S5: spinner, then done
+  const done = t >= T_DONE;
+  $("spin2").style.display = done ? "none" : "block";
+  $("spin2").style.transform = `rotate(${t * 400}deg)`;
+  $("okdot").style.display = done ? "grid" : "none";
+  $("okdot").style.transform = `scale(${eSpring(seg(t, T_DONE, T_DONE + 0.42))})`;
+  slide("a2", 1 - eOut(seg(t, T_DONE, T_DONE + 0.3)));
+  $("undo").style.opacity = seg(t, T_DONE + 0.3, T_DONE + 0.5);
+
+  // S6: folders drop in
+  chips1.forEach((c, k) => {
+    const p = eSpring(seg(t, 12.77 + k * 0.08, 13.2 + k * 0.08));
+    c.style.opacity = clamp(p * 2);
+    c.style.transform = `translate(${c._x}px, ${c._y + (1 - p) * -30}px)`;
+  });
+
+  // S7: smart save on a post
+  const saved = t >= 15.54;
+  const sv = $("t-save");
+  sv.style.background = saved ? "var(--accent)" : "";
+  sv.style.borderColor = saved ? "color-mix(in oklab, var(--accent) 78%, var(--ink))" : "";
+  sv.querySelector(".on").style.display = saved ? "block" : "none";
+  sv.querySelector(".off").style.display = saved ? "none" : "block";
+  pressBtn("t-save", t, 15.52);
+
+  // S9: keys go down one by one, then the result
+  ["k1", "k2", "k3"].forEach((id, j) => {
+    const down = t >= T_KEYS[j] && t < 18.05;
+    const k = $(id);
+    k.style.transform = `translateY(${down ? 5 : 0}px)`;
+    k.style.boxShadow = down ? "0 0 0 var(--rule)" : "";
+    k.style.background = down ? "var(--accent-soft)" : "";
+  });
+  const res = eSpring(seg(t, 17.9, 18.32));
+  $("result").style.opacity = clamp(res * 2);
+  $("result").style.translate = `0 ${(1 - res) * 14}px`;
+
+  // S10: three short claims land in turn
+  [["p1", 19.3], ["p2", 19.6], ["p3", 19.9]].forEach(([id, pt]) => {
+    $(id).style.opacity = 0.2 + 0.8 * eOut(seg(t, pt, pt + 0.3));
+  });
+
+  // S11: the shell becomes the icon; ribbon and sparkles arrive, then the name
+  const lp = eSpring(seg(t, 21.3, 21.9));
+  $("ribbon").style.transform = `translateY(${(1 - lp) * 18}px)`;
+  $("ribbon").style.opacity = clamp(lp * 1.5);
+  const sp = eSpring(seg(t, 21.5, 22.05));
+  $("sparkbig").style.transformOrigin = "71px 31px";
+  $("sparkbig").style.transform = `rotate(${(1 - sp) * -90}deg) scale(${sp})`;
+  const ss = eSpring(seg(t, 21.65, 22.1));
+  $("sparksmall").style.transformOrigin = "79px 56px";
+  $("sparksmall").style.transform = `scale(${ss})`;
+  const wm = $("wordmark"), wp = eOutQ(seg(t, 21.75, 22.25));
+  wm.style.opacity = wp;
+  wm.style.left = CX - wm.offsetWidth / 2 + "px";
+  wm.style.top = CY - 70 + 110 + 44 + (1 - wp) * 24 + "px";
+  const pill = $("storepill"), pp = eOutQ(seg(t, 22.1, 22.6));
+  pill.style.opacity = pp;
+  pill.style.left = CX - pill.offsetWidth / 2 + "px";
+  pill.style.top = CY - 70 + 110 + 44 + 76 + 30 + (1 - pp) * 18 + "px";
+}
+
+function pressBtn(id, t, at) {
+  const p = Math.max(0, 1 - Math.abs(t - at) / 0.1);
+  $(id).style.transform = `translateY(${p * 1.5}px) scale(${1 - 0.03 * p})`;
+}
+// pos: 0 = in place, 1 = below (not yet in), -1 = above (gone)
+function slide(id, pos) {
+  const el = $(id);
+  el.style.transform = `translateY(${(pos * 36).toFixed(2)}px)`;
+  el.style.opacity = (1 - Math.min(1, Math.abs(pos) * 1.4)).toFixed(3);
+}
+
+// ------------------------------------------------------------------ boot
+async function init() {
+  await Promise.all(["600 40px 'Red Hat Display'", "500 20px 'Red Hat Display'", "400 20px 'Red Hat Text'", "500 20px 'Red Hat Text'", "500 20px 'Red Hat Mono'"].map((f) => document.fonts.load(f)));
+  await document.fonts.ready;
+  build();
+  measure();
+  cursorKeys();
+  render(0);
+  return true;
+}
+window.__init = init;
+window.__render = render;
+window.__duration = TOTAL;
+window.__audio = AUDIO;
+
+// live preview: open motion.html in a browser and it plays; ?t=12 freezes a frame
+if (location.hash !== "#render") {
+  init().then(() => {
+    if (qs.get("t")) return render(Number(qs.get("t")));
+    const t0 = performance.now();
+    const loop = () => { render(((performance.now() - t0) / 1000) % TOTAL); requestAnimationFrame(loop); };
+    loop();
+  });
+}
+</script>
+</body>
+</html>

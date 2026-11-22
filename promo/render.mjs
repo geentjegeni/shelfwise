@@ -96,7 +96,58 @@ async function main() {
   }
   ff.stdin.end();
   await ffDone;
+  const audio = await ev("window.__audio || null");
+  if (audio && !args.includes("--no-audio")) await mixAudio(audio, duration);
+  const poster = opt("--poster", null);
+  if (poster !== null) await setPoster(Number(poster));
   console.log(`\nwrote ${out}`);
+}
+
+// --poster <t>: saves the frame at t as <out>.jpg and puts it on frame 0 too, so players and
+// feeds show a settled, readable frame as the thumbnail instead of the empty first frame.
+async function setPoster(t) {
+  const run = (a) => new Promise((res, rej) => {
+    const p = spawn("ffmpeg", ["-y", "-loglevel", "error", ...a], { stdio: "inherit" });
+    p.on("close", (c) => (c === 0 ? res() : rej(new Error("ffmpeg exited " + c))));
+  });
+  const jpg = out.replace(/\.mp4$/, ".jpg"), tmp = out.replace(/\.mp4$/, ".poster.mp4");
+  await run(["-ss", String(t), "-i", out, "-frames:v", "1", "-q:v", "2", jpg]);
+  await run(["-i", out, "-i", jpg, "-filter_complex", "[0:v][1:v]overlay=enable='eq(n,0)'[v]", "-map", "[v]", "-map", "0:a?",
+    "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18", "-preset", "medium", "-c:a", "copy", "-movflags", "+faststart", tmp]);
+  const { renameSync } = await import("node:fs");
+  renameSync(tmp, out);
+  console.log(`\nposter ${jpg}`);
+}
+
+// Mixes the page's audio plan (window.__audio = { music, cues: [{t, src, vol}] }) into the MP4.
+// Paths are relative to the page. Music is trimmed to the video and faded; cues are delayed to their time.
+async function mixAudio({ music, cues = [] }, duration) {
+  const inputs = [], filters = [], labels = [];
+  if (music) {
+    inputs.push("-i", join(here, music.src));
+    const fo = music.fadeOut || 1;
+    filters.push(`[1:a]atrim=0:${duration},asetpts=N/SR/TB,afade=t=in:d=${music.fadeIn || 0.2},afade=t=out:st=${(duration - fo).toFixed(3)}:d=${fo},volume=${music.vol}[m]`);
+    labels.push("[m]");
+  }
+  cues.forEach((c, k) => {
+    const idx = inputs.length / 2 + 1;
+    inputs.push("-i", join(here, c.src));
+    const ms = Math.round(c.t * 1000);
+    filters.push(`[${idx}:a]aformat=sample_rates=48000:channel_layouts=stereo,adelay=${ms}|${ms},volume=${c.vol}[c${k}]`);
+    labels.push(`[c${k}]`);
+  });
+  if (!labels.length) return;
+  filters.push(`${labels.join("")}amix=inputs=${labels.length}:normalize=0:duration=longest,atrim=0:${duration},loudnorm=I=-14:TP=-1.2:LRA=11,aresample=48000[a]`);
+  const tmp = out.replace(/\.mp4$/, ".mix.mp4");
+  await new Promise((res, rej) => {
+    const p = spawn("ffmpeg", ["-y", "-loglevel", "error", "-i", out, ...inputs, "-filter_complex", filters.join(";"),
+      "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-shortest", tmp], { stdio: "inherit" });
+    p.on("close", (c) => (c === 0 ? res() : rej(new Error("audio mix failed: ffmpeg exited " + c))));
+  });
+  const { renameSync } = await import("node:fs");
+  renameSync(tmp, out);
+  console.log(`
+mixed ${cues.length} cues${music ? " + music" : ""}`);
 }
 
 main()
