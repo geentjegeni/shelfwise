@@ -1,16 +1,38 @@
-# Shelfwise
+<p align="center">
+  <img src="docs/icon128.png" width="96" height="96" alt="Shelfwise icon">
+</p>
+
+<h1 align="center">Shelfwise</h1>
+
+<p align="center"><b>Messy bookmarks, filed in 30 seconds.</b><br>A free, open-source Chrome extension that sorts your bookmarks with AI and files every new link.</p>
+
+<p align="center">
+  <a href="https://chromewebstore.google.com/detail/shelfwise/ppefjecdgnbojgfpbdippjiiegapajjk"><img src="https://img.shields.io/chrome-web-store/v/ppefjecdgnbojgfpbdippjiiegapajjk?label=Chrome%20Web%20Store&logo=googlechrome&logoColor=white&color=f46a2b" alt="Shelfwise on the Chrome Web Store"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2b2a28" alt="MIT license"></a>
+</p>
+
+<p align="center">
+  <a href="https://chromewebstore.google.com/detail/shelfwise/ppefjecdgnbojgfpbdippjiiegapajjk"><b>Add to Chrome</b></a> &nbsp;|&nbsp;
+  <a href="https://geentjegeni.github.io/shelfwise/">Website</a> &nbsp;|&nbsp;
+  <a href="https://geentjegeni.github.io/shelfwise/privacy.html">Privacy</a> &nbsp;|&nbsp;
+  <a href="docs/shelfwise-demo.mp4">Demo video</a>
+</p>
+
+> **Now live on the Chrome Web Store.** Install it in one click from the [Shelfwise listing](https://chromewebstore.google.com/detail/shelfwise/ppefjecdgnbojgfpbdippjiiegapajjk); updates arrive automatically.
 
 A Chrome extension (Manifest V3) that **organizes your bookmarks with an LLM** and **auto-files every new link** you save. It uses **your own API key** (Google Gemini, Groq, OpenRouter, Mistral, OpenAI, or any OpenAI-compatible endpoint), talks to your provider directly from your browser, and has no servers, accounts, telemetry or analytics.
-
-🌐 **Website:** https://geentjegeni.github.io/shelfwise/ · 🔒 **Privacy:** https://geentjegeni.github.io/shelfwise/privacy.html · 🎬 [Demo video](docs/shelfwise-demo.mp4)
 
 - **Organize everything**: one click turns a messy bookmark bar into a clean structure of 5 to 12 top-level folders (max 2 levels deep). You review the proposed tree, tweak it, then apply. Undo restores the previous layout exactly.
 - **Smart-save**: save the current tab, a link, a selection or the URL on your clipboard, and it lands in the right folder automatically, creating a new folder when nothing fits.
 - **X/Twitter button**: a "Smart save" button on every post files the tweet together with its text as context.
 
+## Install from the Chrome Web Store
+
+The easiest way: open [Shelfwise on the Chrome Web Store](https://chromewebstore.google.com/detail/shelfwise/ppefjecdgnbojgfpbdippjiiegapajjk), click **Add to Chrome**, then pin it from the puzzle-piece menu. Chrome keeps it up to date.
+
 ## Install (unpacked)
 
-There is no build step and no dependency to install.
+Prefer to run it straight from the source? There is no build step and no dependency to install.
 
 1. Download or clone this repository.
 2. Open `chrome://extensions` and switch on **Developer mode** (top right).

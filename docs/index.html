@@ -3,91 +3,321 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Shelfwise — AI bookmark organizer</title>
-<meta name="description" content="Shelfwise is a free, open-source Chrome extension that organizes your bookmarks into tidy folders with AI and auto-files every new link. Works with free AI keys.">
-<meta property="og:title" content="Shelfwise — AI bookmark organizer">
-<meta property="og:description" content="Messy bookmarks → tidy folders in 30 seconds. Free AI options, your own key, open source.">
-<meta property="og:image" content="marquee.png">
+<title>Shelfwise, the AI bookmark organizer for Chrome</title>
+<meta name="description" content="Shelfwise is a free, open-source Chrome extension that sorts your bookmarks into tidy folders with AI and files every new link. Now on the Chrome Web Store.">
+<meta property="og:title" content="Shelfwise, the AI bookmark organizer for Chrome">
+<meta property="og:description" content="Messy bookmarks, filed in 30 seconds. Free AI options, your own key, open source. Now on the Chrome Web Store.">
+<meta property="og:image" content="https://geentjegeni.github.io/shelfwise/marquee.png">
 <link rel="icon" href="icon128.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600&family=Red+Hat+Text:wght@400;500&family=Red+Hat+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-  :root { --bg1:#0b0d1a; --bg2:#1b1a4a; --fg:#fff; --muted:#c7d2fe; --card:#ffffff10; --line:#ffffff22; --accent:#8b5cf6; }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { color: var(--fg); font: 17px/1.6 "Segoe UI", system-ui, -apple-system, sans-serif;
-    background: radial-gradient(900px 600px at 80% 0%, #3b2f8f66, transparent 60%), linear-gradient(170deg, var(--bg1), var(--bg2)) fixed; min-height: 100vh; }
-  a { color: inherit; }
-  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px; }
-  nav { display: flex; align-items: center; gap: 12px; padding: 20px 0; }
-  nav img { width: 36px; height: 36px; border-radius: 9px; }
-  nav b { font-size: 20px; letter-spacing: -.01em; }
-  nav .sp { flex: 1; }
-  nav a.gh { text-decoration: none; padding: 8px 14px; border-radius: 10px; border: 1px solid var(--line); font-weight: 600; font-size: 15px; }
-  .hero { text-align: center; padding: 48px 0 28px; }
-  .hero img { width: 96px; height: 96px; border-radius: 24px; box-shadow: 0 20px 60px #5b5bf088; }
-  h1 { font-size: clamp(36px, 6vw, 64px); line-height: 1.05; letter-spacing: -.035em; margin: 22px 0 14px; font-weight: 850; }
-  h1 span { background: linear-gradient(90deg, #a5b4fc, #f0abfc); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  .sub { color: var(--muted); font-size: clamp(17px, 2.2vw, 21px); max-width: 680px; margin: 0 auto; }
-  .cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 28px; }
-  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 13px 22px; border-radius: 12px; font-weight: 700; text-decoration: none; }
-  .btn.primary { background: linear-gradient(135deg, #5b5bf0, #8b5cf6); box-shadow: 0 12px 30px #5b5bf055; }
-  .btn.ghost { border: 1px solid var(--line); }
-  .soon { margin-top: 12px; font-size: 14px; color: #a5b4fc; letter-spacing: .08em; text-transform: uppercase; font-weight: 700; }
-  video { display: block; width: 100%; border-radius: 16px; margin: 36px 0 0; box-shadow: 0 30px 90px #000a; border: 1px solid var(--line); }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin: 56px 0; }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 20px; }
-  .card .e { font-size: 28px; }
-  .card h3 { margin: 8px 0 4px; font-size: 19px; }
-  .card p { color: var(--muted); font-size: 15.5px; }
-  h2 { font-size: 30px; letter-spacing: -.02em; text-align: center; margin-bottom: 18px; }
-  table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
-  th, td { padding: 12px 14px; border-bottom: 1px solid var(--line); text-align: left; font-size: 15.5px; }
-  th { color: var(--muted); font-weight: 600; }
-  .free { color: #6ee7b7; font-weight: 700; }
-  .tbl { overflow-x: auto; margin-bottom: 56px; }
-  footer { padding: 30px 0 50px; color: var(--muted); font-size: 14px; text-align: center; }
-  footer a { margin: 0 8px; }
+/* Hallmark · shape: Feature Stack, kept order · genre: modern-minimal · theme: Furrow (deal 1/3, seed free-open-source-chrome-extension-e81d·243e1f0c·2026-11-22·r0) · redesign: full
+ * hero: Stage · nav: edge-aligned, wordmark and one action · footer: mast · imagery: the product built, the demo video · signature: the proposed folder tree, built as the review screen in the hero
+ * axes: light/grotesk-sans/warm · posture: committed · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 · weakest: S, the store screenshots use the old purple look, so the hero builds the review screen in the theme instead */
+@import url("./tokens.css");
+@import url("./base.css");
+
+:root { --color-field: var(--color-accent); }
+
+/* controls */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-xs); min-height: 48px; padding: 0 var(--space-lg); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-pill); font-weight: 500; white-space: nowrap; text-decoration: none; background: var(--color-paper-2); color: var(--color-ink); box-shadow: inset 0 1px 0 var(--color-sheet), 0 1px 1px var(--color-rule); transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out); }
+.btn:hover { background: var(--color-sheet); }
+.btn:active { transform: translateY(1px); }
+.btn--primary { background: var(--color-accent); color: var(--color-accent-ink); border-color: color-mix(in oklab, var(--color-accent) 78%, var(--color-ink)); box-shadow: inset 0 1px 0 color-mix(in oklab, var(--color-sheet) 32%, transparent), inset 0 -1px 0 color-mix(in oklab, var(--color-ink) 10%, transparent); }
+.btn--primary:hover { background: color-mix(in oklab, var(--color-accent) 90%, var(--color-ink)); }
+.btn--ink { background: var(--color-ink); color: var(--color-paper-2); border-color: var(--color-ink); box-shadow: none; }
+.btn--ink:hover { background: var(--color-ink-2); }
+.btn svg { width: 20px; height: 20px; flex-shrink: 0; }
+.link { font-weight: 500; text-decoration: underline; text-decoration-color: var(--color-rule); transition: text-decoration-color var(--dur-short) var(--ease-out); }
+.link:hover { text-decoration-color: var(--color-accent); }
+.num { font-family: var(--font-outlier); font-size: 0.875em; }
+
+/* nav */
+.nav { border-bottom: var(--rule-hair) solid var(--color-ink); }
+.nav .container { display: flex; align-items: center; gap: var(--space-lg); min-height: 72px; }
+.wordmark { display: inline-flex; align-items: center; gap: var(--space-sm); font-family: var(--font-display); font-weight: var(--display-weight); font-size: var(--text-lg); letter-spacing: -0.02em; text-decoration: none; }
+.wordmark img { width: 32px; height: 32px; border-radius: var(--radius-pill); }
+.nav-links { display: flex; gap: var(--space-lg); margin-left: auto; font-size: var(--text-sm); font-weight: 500; }
+.nav-links a { text-decoration: none; color: var(--color-ink-2); }
+.nav-links a:hover { color: var(--color-ink); text-decoration: underline; text-decoration-color: var(--color-accent); }
+.nav .btn { min-height: 40px; font-size: var(--text-sm); padding: 0 var(--space-md); }
+
+/* hero */
+.hero { padding-block: var(--space-3xl) var(--space-3xl); }
+.hero .container { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-3xl); align-items: center; min-height: calc(100svh - 72px - 2 * var(--space-3xl)); }
+.live { display: inline-flex; align-items: center; gap: var(--space-xs); margin-bottom: var(--space-lg); padding: var(--space-2xs) var(--space-sm); border-radius: var(--radius-pill); background: var(--color-green-soft); color: var(--color-ink); font-size: var(--text-sm); font-weight: 500; text-decoration: none; }
+.live:hover { text-decoration: underline; }
+.live svg { width: 16px; height: 16px; color: var(--color-green); }
+.hero h1 { max-width: 13ch; }
+.hero .lead { margin-top: var(--space-lg); color: var(--color-muted); max-width: 34ch; }
+.actions { display: flex; flex-wrap: wrap; gap: var(--space-sm); margin-top: var(--space-xl); }
+.terms { margin-top: var(--space-md); font-size: var(--text-sm); color: var(--color-muted); }
+
+/* the review screen, built */
+.desk { position: relative; min-width: 0; padding-block: var(--space-xl); }
+.sheet { position: absolute; top: 0; left: 0; width: 56%; padding: var(--space-lg); background: var(--color-sheet); border-radius: 3px; box-shadow: var(--shadow-card); transform: rotate(-2deg); }
+.sheet h2 { font-family: var(--font-body); font-size: var(--text-sm); font-weight: 500; letter-spacing: 0; color: var(--color-muted); margin-bottom: var(--space-sm); }
+.sheet ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-xs); }
+.sheet li { padding: var(--space-2xs) var(--space-xs); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-pill); font-size: var(--text-xs); color: var(--color-ink-2); white-space: nowrap; }
+.entry { position: relative; margin-left: 22%; margin-top: var(--space-3xl); border-radius: var(--radius-entry); background: var(--color-paper-2); box-shadow: 0 0 0 1px var(--color-ink), var(--shadow-lift); overflow: hidden; }
+.entry-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-md); padding: var(--space-md) var(--space-lg); background: var(--color-ink); color: var(--color-paper-2); }
+.entry-head b { font-weight: 500; }
+.entry-head span { font-size: var(--text-sm); color: var(--color-grid-strong); }
+.notebook { background: linear-gradient(var(--color-grid) 1px, transparent 1px) 0 0 / 8px 8px, linear-gradient(90deg, var(--color-grid) 1px, transparent 1px) 0 0 / 8px 8px, var(--color-paper-2); }
+.tree { list-style: none; margin: 0; padding: var(--space-sm) var(--space-lg); }
+.tree > li { border-bottom: var(--rule-hair) solid var(--color-ink); padding-block: var(--space-sm); }
+.tree > li:last-child { border-bottom: 0; }
+.folder { display: flex; align-items: center; gap: var(--space-xs); font-weight: 500; }
+.folder svg { width: 18px; height: 18px; color: var(--color-ink-2); flex-shrink: 0; }
+.folder .num { margin-left: auto; color: var(--color-muted); font-weight: 400; }
+.tree ul { list-style: none; margin: var(--space-2xs) 0 0; padding: 0 0 0 var(--space-lg); font-size: var(--text-sm); color: var(--color-muted); }
+.tree ul li { padding-block: var(--space-3xs); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tree .is-new { display: inline-block; margin-left: var(--space-xs); padding: 0 var(--space-xs); border-radius: var(--radius-pill); background: var(--color-accent-soft); color: var(--color-ink); font-size: var(--text-xs); font-weight: 500; }
+.entry-foot { display: grid; grid-template-columns: 1fr 1fr; border-top: var(--rule-hair) solid var(--color-ink); }
+.entry-foot span { display: flex; align-items: center; justify-content: center; min-height: 56px; font-weight: 500; font-size: var(--text-sm); }
+.entry-foot span + span { background: var(--color-accent); border-left: var(--rule-hair) solid var(--color-ink); }
+
+/* sections */
+.section { padding-block: var(--section-gap) 0; }
+.head { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--gap-columns); margin-bottom: var(--space-2xl); }
+.head h2 { grid-column: 1 / span 6; }
+.head .lead { grid-column: 8 / span 5; align-self: end; color: var(--color-muted); }
+
+/* rows: what it does */
+.rows { list-style: none; margin: 0; padding: 0; border-top: var(--rule-hair) solid var(--color-ink); }
+.rows li { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--gap-columns); padding-block: var(--space-xl); border-bottom: var(--rule-hair) solid var(--color-rule); }
+.rows h3 { grid-column: 1 / span 4; }
+.rows p { grid-column: 5 / span 5; color: var(--color-muted); }
+.rows .keys { grid-column: 10 / span 3; display: flex; flex-wrap: wrap; gap: var(--space-xs); align-content: start; justify-content: flex-end; }
+kbd { font-family: var(--font-outlier); font-size: var(--text-sm); padding: var(--space-2xs) var(--space-xs); border: var(--rule-hair) solid var(--color-rule); border-bottom-width: 2px; border-radius: var(--radius-pill); background: var(--color-paper-2); color: var(--color-ink-2); white-space: nowrap; }
+.keys .note { font-size: var(--text-sm); color: var(--color-muted); }
+
+/* showcase: the demo */
+.demo { margin: 0; }
+.demo video { width: 100%; aspect-ratio: 16 / 9; border-radius: var(--radius-card); background: var(--color-ink); box-shadow: 0 0 0 1px var(--color-ink); }
+.demo figcaption { margin-top: var(--space-md); font-size: var(--text-sm); color: var(--color-muted); }
+
+/* table: keys */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; border-top: var(--rule-hair) solid var(--color-ink); }
+th, td { text-align: left; padding: var(--space-md) var(--space-md) var(--space-md) 0; border-bottom: var(--rule-hair) solid var(--color-rule); vertical-align: baseline; }
+th { font-size: var(--text-sm); font-weight: 500; color: var(--color-muted); white-space: nowrap; }
+td:first-child { font-weight: 500; font-size: var(--text-lg); }
+td { color: var(--color-ink-2); }
+.chip { display: inline-block; padding: 0 var(--space-xs); border-radius: var(--radius-pill); font-size: var(--text-sm); font-weight: 500; white-space: nowrap; }
+.chip--free { background: var(--color-green-soft); color: var(--color-ink); }
+.chip--pick { margin-left: var(--space-xs); background: var(--color-accent-soft); color: var(--color-ink); font-size: var(--text-xs); vertical-align: middle; }
+.providers { display: flex; flex-wrap: wrap; column-gap: var(--space-md); }
+
+/* statement: privacy */
+.statement { padding-block: var(--section-gap-l) 0; }
+.statement p.big { font-family: var(--font-display); font-weight: var(--display-weight); font-size: var(--text-section); letter-spacing: var(--tracking-display); line-height: 1.08; max-width: 28ch; text-wrap: balance; }
+.statement .facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap-columns); margin: var(--space-2xl) 0 0; padding: var(--space-lg) 0 0; border-top: var(--rule-hair) solid var(--color-ink); }
+.facts dt { font-weight: 500; }
+.facts dd { margin: var(--space-2xs) 0 0; color: var(--color-muted); font-size: var(--text-sm); }
+
+/* band: the close */
+.band { margin-top: var(--section-gap); padding-block: var(--section-gap-s); background: var(--color-field); color: var(--color-accent-ink); border-block: var(--rule-hair) solid var(--color-ink); }
+.band .container { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--gap-columns); align-items: end; }
+.band h2 { grid-column: 1 / span 7; font-size: var(--text-display-s); }
+.band .close { grid-column: 9 / span 4; display: grid; gap: var(--space-md); justify-items: start; }
+.band .close p { font-size: var(--text-sm); }
+.band .link { text-decoration-color: var(--color-ink); }
+
+/* footer: mast */
+.footer { padding-block: var(--space-3xl) var(--space-2xl); }
+.footer .mast { font-family: var(--font-display); font-weight: var(--display-weight); font-size: clamp(4rem, 12vw, 10rem); letter-spacing: var(--tracking-display); line-height: 0.92; margin: 0 0 var(--space-xl); color: var(--color-ink); }
+.footer .row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-lg); padding-top: var(--space-lg); border-top: var(--rule-hair) solid var(--color-ink); font-size: var(--text-sm); }
+.footer nav { display: flex; flex-wrap: wrap; gap: var(--space-lg); }
+.footer a { text-decoration: none; }
+.footer a:hover { text-decoration: underline; text-decoration-color: var(--color-accent); }
+.footer p { color: var(--color-muted); }
+
+@media (max-width: 60rem) {
+  .nav-links { display: none; }
+  .nav .btn { margin-left: auto; }
+  .hero { padding-block: var(--space-2xl); }
+  .hero .container { grid-template-columns: minmax(0, 1fr); gap: var(--space-xl); min-height: 0; }
+  .head { grid-template-columns: minmax(0, 1fr); gap: var(--space-md); }
+  .head h2, .head .lead { grid-column: 1; }
+  .rows li { grid-template-columns: minmax(0, 1fr); gap: var(--space-sm); }
+  .rows h3, .rows p, .rows .keys { grid-column: 1; justify-content: flex-start; }
+  .statement .facts { grid-template-columns: minmax(0, 1fr); }
+  .band .container { grid-template-columns: minmax(0, 1fr); gap: var(--space-xl); }
+  .band h2, .band .close { grid-column: 1; }
+}
+@media (max-width: 40rem) {
+  .sheet { position: relative; width: auto; transform: none; margin-bottom: calc(-1 * var(--space-lg)); }
+  .entry { margin-left: var(--space-md); margin-top: 0; }
+  .desk { padding-block: 0; }
+  td:first-child { font-size: var(--text-md); }
+}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <nav><img src="icon128.png" alt=""><b>Shelfwise</b><span class="sp"></span><a class="gh" href="https://github.com/geentjegeni/shelfwise">★ GitHub</a></nav>
 
+<header class="nav">
+  <div class="container">
+    <a class="wordmark" href="./" aria-label="Shelfwise home"><img src="icon128.png" alt="" width="32" height="32">Shelfwise</a>
+    <nav class="nav-links" aria-label="Page">
+      <a href="#what">What it does</a>
+      <a href="#keys">Free AI keys</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="https://github.com/geentjegeni/shelfwise">GitHub</a>
+    </nav>
+    <a class="btn" href="https://chromewebstore.google.com/detail/shelfwise/ppefjecdgnbojgfpbdippjiiegapajjk">Add to Chrome</a>
+  </div>
+</header>
+
+<main>
   <section class="hero">
-    <img src="icon128.png" alt="Shelfwise icon">
-    <h1>Messy bookmarks → <span>tidy folders</span><br>in 30 seconds.</h1>
-    <p class="sub">Shelfwise is a Chrome extension that uses AI to organize your whole bookmarks bar — and automatically files every new link (and every post you save on X) into the right folder.</p>
-    <div class="cta">
-      <a class="btn primary" href="https://github.com/geentjegeni/shelfwise#install-unpacked">Get Shelfwise</a>
-      <a class="btn ghost" href="https://github.com/geentjegeni/shelfwise">View the code</a>
+    <div class="container">
+      <div>
+        <a class="live" href="https://chromewebstore.google.com/detail/shelfwise/ppefjecdgnbojgfpbdippjiiegapajjk">
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Now live on the Chrome Web Store
+        </a>
+        <h1>Messy bookmarks, filed in 30&nbsp;seconds.</h1>
+        <p class="lead">A free Chrome extension that sorts your bookmarks bar with AI.</p>
+        <div class="actions">
+          <a class="btn btn--primary" href="https://chromewebstore.google.com/detail/shelfwise/ppefjecdgnbojgfpbdippjiiegapajjk">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 3v10m0 0l-4-4m4 4l4-4M4 16h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Add to Chrome, free
+          </a>
+          <a class="btn" href="https://github.com/geentjegeni/shelfwise">View the code</a>
+        </div>
+        <p class="terms">Open source (MIT). Works with free AI keys.</p>
+      </div>
+
+      <div class="desk" aria-label="Example: a flat bookmarks bar and the folders Shelfwise proposes for it" role="img">
+        <div class="sheet">
+          <h2>Bookmarks bar, before</h2>
+          <ul>
+            <li>New folder</li><li>Pricing, Example</li><li>awesome-tools/readme</li><li>Untitled</li>
+            <li>Tao of Node</li><li>DevToys</li><li>New folder</li><li>Hacker News</li>
+            <li>Used car listing</li><li>CSS Grid Generator</li><li>cmdk, npm</li><li>Free online course</li>
+          </ul>
+        </div>
+        <div class="entry">
+          <div class="entry-head"><b>Proposed folders</b><span>Review before anything moves</span></div>
+          <ul class="tree notebook">
+            <li>
+              <div class="folder"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M2.5 5.5a1 1 0 011-1h4l1.5 2h7.5a1 1 0 011 1v7a1 1 0 01-1 1h-13a1 1 0 01-1-1z" stroke="currentColor" stroke-width="1.5"/></svg>Developer tools<span class="num">3 links</span></div>
+              <ul><li>DevToys</li><li>cmdk, npm</li><li>CSS Grid Generator</li></ul>
+            </li>
+            <li>
+              <div class="folder"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M2.5 5.5a1 1 0 011-1h4l1.5 2h7.5a1 1 0 011 1v7a1 1 0 01-1 1h-13a1 1 0 01-1-1z" stroke="currentColor" stroke-width="1.5"/></svg>Reading<span class="num">2 links</span></div>
+              <ul><li>Tao of Node</li><li>Hacker News</li></ul>
+            </li>
+            <li>
+              <div class="folder"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M2.5 5.5a1 1 0 011-1h4l1.5 2h7.5a1 1 0 011 1v7a1 1 0 01-1 1h-13a1 1 0 01-1-1z" stroke="currentColor" stroke-width="1.5"/></svg>Shopping<span class="is-new">new</span><span class="num">1 link</span></div>
+              <ul><li>Used car listing</li></ul>
+            </li>
+          </ul>
+          <div class="entry-foot"><span>Regenerate</span><span>Apply</span></div>
+        </div>
+      </div>
     </div>
-    <div class="soon">Coming soon to the Chrome Web Store</div>
-    <video src="shelfwise-demo.mp4" autoplay muted loop playsinline poster="marquee.png"></video>
   </section>
 
-  <div class="grid">
-    <div class="card"><div class="e">🗂️</div><h3>Organize everything</h3><p>AI designs a clean folder structure and sorts every link. You review and tweak before anything moves.</p></div>
-    <div class="card"><div class="e">⚡</div><h3>Auto-file new links</h3><p>Right-click, a shortcut, or the button on any X post — it lands in the right folder automatically.</p></div>
-    <div class="card"><div class="e">↩️</div><h3>Undo anytime</h3><p>A snapshot is saved before every change. Nothing is ever deleted; one click restores your old layout.</p></div>
-    <div class="card"><div class="e">🔒</div><h3>Private by design</h3><p>No servers, no accounts, no tracking. Only titles and URLs go straight from your browser to the AI you pick.</p></div>
-  </div>
+  <section class="section" id="what">
+    <div class="container">
+      <div class="head">
+        <h2>Sorted once, then kept tidy</h2>
+        <p class="lead">Every change waits for your review, and every change can be undone.</p>
+      </div>
+      <ul class="rows">
+        <li>
+          <h3>Organize everything</h3>
+          <p>AI designs a clean folder structure and sorts every link. You review and tweak before anything moves.</p>
+          <div class="keys"><span class="note">One click from the popup</span></div>
+        </li>
+        <li>
+          <h3>Auto-file new links</h3>
+          <p>Right-click, a shortcut, or the button on any X post. The link lands in the right folder.</p>
+          <div class="keys"><kbd>Alt+Shift+S</kbd><kbd>Alt+Shift+V</kbd></div>
+        </li>
+        <li>
+          <h3>Undo anytime</h3>
+          <p>A snapshot is saved before every change. Nothing is ever deleted; one click restores your old layout.</p>
+          <div class="keys"><span class="note">Last 5 snapshots kept</span></div>
+        </li>
+      </ul>
+    </div>
+  </section>
 
-  <h2>Free AI options</h2>
-  <div class="tbl">
-    <table>
-      <thead><tr><th>Provider</th><th>Cost</th><th>Good for</th></tr></thead>
-      <tbody>
-        <tr><td>Google Gemini ⭐</td><td class="free">Free tier</td><td>Best free choice — fast and smart</td></tr>
-        <tr><td>Groq</td><td class="free">Free tier</td><td>Extremely fast, smaller daily limits</td></tr>
-        <tr><td>OpenRouter</td><td class="free">Free models</td><td>Many models with one key</td></tr>
-        <tr><td>DeepSeek · OpenAI · Mistral</td><td>~1–2¢ per organize</td><td>No daily caps, top quality</td></tr>
-      </tbody>
-    </table>
-  </div>
+  <section class="section">
+    <div class="container">
+      <div class="head">
+        <h2>Watch one organize</h2>
+        <p class="lead">From a crowded bar to folders, start to finish.</p>
+      </div>
+      <figure class="demo">
+        <video src="shelfwise-demo.mp4" controls muted playsinline preload="metadata" poster="marquee.png" width="1280" height="720"></video>
+        <figcaption>The Shelfwise demo, with sample bookmarks.</figcaption>
+      </figure>
+    </div>
+  </section>
 
-  <footer>
-    Shelfwise is open source (MIT).
-    <a href="privacy.html">Privacy policy</a> ·
-    <a href="https://github.com/geentjegeni/shelfwise/issues">Support</a>
-  </footer>
-</div>
+  <section class="section" id="keys">
+    <div class="container">
+      <div class="head">
+        <h2>Runs on a free AI key</h2>
+        <p class="lead">Bring your own key. Start with a free one.</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Provider</th><th scope="col">Cost</th><th scope="col">Good for</th></tr></thead>
+          <tbody>
+            <tr><td>Google Gemini <span class="chip chip--pick">recommended</span></td><td><span class="chip chip--free">Free tier</span></td><td>Best free choice, fast and smart</td></tr>
+            <tr><td>Groq</td><td><span class="chip chip--free">Free tier</span></td><td>Extremely fast, smaller daily limits</td></tr>
+            <tr><td>OpenRouter</td><td><span class="chip chip--free">Free models</span></td><td>Many models with one key</td></tr>
+            <tr><td><span class="providers"><span>DeepSeek</span><span>OpenAI</span><span>Mistral</span></span></td><td>About 1 to 2¢ per organize</td><td>No daily caps, top quality</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="statement">
+    <div class="container">
+      <p class="big">Only titles and URLs leave your browser, and only to the AI you pick.</p>
+      <dl class="facts">
+        <div><dt>No servers</dt><dd>Requests go straight to your provider.</dd></div>
+        <div><dt>No accounts</dt><dd>Your key stays in this browser.</dd></div>
+        <div><dt>No tracking</dt><dd>No analytics, no telemetry. <a class="link" href="privacy.html">Read the privacy policy</a>.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="container">
+      <h2>Add Shelfwise to Chrome</h2>
+      <div class="close">
+        <a class="btn btn--ink" href="https://chromewebstore.google.com/detail/shelfwise/ppefjecdgnbojgfpbdippjiiegapajjk">Get it on the Chrome Web Store</a>
+        <p>Prefer the source? <a class="link" href="https://github.com/geentjegeni/shelfwise#install-unpacked">Install it unpacked from GitHub</a>.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="container">
+    <p class="mast" aria-hidden="true">Shelfwise</p>
+    <div class="row">
+      <nav aria-label="Footer">
+        <a href="https://chromewebstore.google.com/detail/shelfwise/ppefjecdgnbojgfpbdippjiiegapajjk">Chrome Web Store</a>
+        <a href="https://github.com/geentjegeni/shelfwise">GitHub</a>
+        <a href="privacy.html">Privacy policy</a>
+        <a href="https://github.com/geentjegeni/shelfwise/issues">Support</a>
+      </nav>
+      <p>Shelfwise is open source (MIT).</p>
+    </div>
+  </div>
+</footer>
+
 </body>
 </html>
