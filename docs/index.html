@@ -13,147 +13,174 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600&family=Red+Hat+Text:wght@400;500&family=Red+Hat+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-/* Hallmark · shape: Feature Stack, kept order · genre: modern-minimal · theme: Furrow (deal 1/3, seed free-open-source-chrome-extension-e81d·243e1f0c·2026-11-22·r0) · redesign: full
- * hero: Stage · nav: edge-aligned, wordmark and one action · footer: mast · imagery: the product built, the demo video · signature: the proposed folder tree, built as the review screen in the hero
- * axes: light/grotesk-sans/warm · posture: committed · contrast: pass · fold: pass · v2.0.0 */
-/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 · weakest: S, the store screenshots use the old purple look, so the hero builds the review screen in the theme instead */
 @import url("./tokens.css");
 @import url("./base.css");
 
 :root { --color-field: var(--color-accent); }
 
 /* controls */
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-xs); min-height: 48px; padding: 0 var(--space-lg); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-pill); font-weight: 500; white-space: nowrap; text-decoration: none; background: var(--color-paper-2); color: var(--color-ink); box-shadow: inset 0 1px 0 var(--color-sheet), 0 1px 1px var(--color-rule); transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out); }
-.btn:hover { background: var(--color-sheet); }
-.btn:active { transform: translateY(1px); }
-.btn--primary { background: var(--color-accent); color: var(--color-accent-ink); border-color: color-mix(in oklab, var(--color-accent) 78%, var(--color-ink)); box-shadow: inset 0 1px 0 color-mix(in oklab, var(--color-sheet) 32%, transparent), inset 0 -1px 0 color-mix(in oklab, var(--color-ink) 10%, transparent); }
-.btn--primary:hover { background: color-mix(in oklab, var(--color-accent) 90%, var(--color-ink)); }
-.btn--ink { background: var(--color-ink); color: var(--color-paper-2); border-color: var(--color-ink); box-shadow: none; }
-.btn--ink:hover { background: var(--color-ink-2); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-xs); min-height: 48px; padding: 0 var(--space-lg); border: var(--rule-hair) solid var(--color-ink); border-radius: var(--radius-pill); font-weight: 500; white-space: nowrap; text-decoration: none; background: var(--color-paper-2); color: var(--color-ink); transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out); }
+.btn:hover { background: var(--color-sheet); transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--color-ink); }
+.btn:active { transform: translate(1px, 1px); box-shadow: none; }
+.btn--primary { background: var(--color-accent); color: var(--color-accent-ink); }
+.btn--primary:hover { background: var(--color-accent); }
+.btn--ink { background: var(--color-ink); color: var(--color-paper-2); }
+.btn--ink:hover { background: var(--color-ink-2); box-shadow: 3px 3px 0 var(--color-paper-2); }
+.btn--lg { min-height: 56px; padding: 0 var(--space-xl); font-size: var(--text-lg); }
 .btn svg { width: 20px; height: 20px; flex-shrink: 0; }
-.link { font-weight: 500; text-decoration: underline; text-decoration-color: var(--color-rule); transition: text-decoration-color var(--dur-short) var(--ease-out); }
+.link { font-weight: 500; text-decoration: underline; }
 .link:hover { text-decoration-color: var(--color-accent); }
 .num { font-family: var(--font-outlier); font-size: 0.875em; }
 
 /* nav */
-.nav { border-bottom: var(--rule-hair) solid var(--color-ink); }
+.nav { position: sticky; top: 0; z-index: var(--z-sticky-nav); background: var(--color-paper); border-bottom: var(--rule-hair) solid var(--color-ink); }
 .nav .container { display: flex; align-items: center; gap: var(--space-lg); min-height: 72px; }
-.wordmark { display: inline-flex; align-items: center; gap: var(--space-sm); font-family: var(--font-display); font-weight: var(--display-weight); font-size: var(--text-lg); letter-spacing: -0.02em; text-decoration: none; }
+.wordmark { display: inline-flex; align-items: center; gap: var(--space-sm); min-height: 44px; font-family: var(--font-display); font-weight: var(--display-weight); font-size: var(--text-lg); letter-spacing: -0.02em; text-decoration: none; }
 .wordmark img { width: 32px; height: 32px; border-radius: var(--radius-pill); }
 .nav-links { display: flex; gap: var(--space-lg); margin-left: auto; font-size: var(--text-sm); font-weight: 500; }
 .nav-links a { text-decoration: none; color: var(--color-ink-2); }
 .nav-links a:hover { color: var(--color-ink); text-decoration: underline; text-decoration-color: var(--color-accent); }
-.nav .btn { min-height: 40px; font-size: var(--text-sm); padding: 0 var(--space-md); }
+.nav .btn { min-height: 44px; font-size: var(--text-sm); padding: 0 var(--space-md); }
 
 /* hero */
-.hero { padding-block: var(--space-3xl) var(--space-3xl); }
-.hero .container { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-3xl); align-items: center; min-height: calc(100svh - 72px - 2 * var(--space-3xl)); }
-.live { display: inline-flex; align-items: center; gap: var(--space-xs); margin-bottom: var(--space-lg); padding: var(--space-2xs) var(--space-sm); border-radius: var(--radius-pill); background: var(--color-green-soft); color: var(--color-ink); font-size: var(--text-sm); font-weight: 500; text-decoration: none; }
+.hero { padding-block: 56px var(--space-3xl); background: radial-gradient(var(--color-grid-strong) 1px, transparent 1.5px) 0 0 / 24px 24px; }
+.hero-copy { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.live { display: inline-flex; align-items: center; gap: var(--space-xs); min-height: 44px; margin-bottom: var(--space-lg); padding: 0 var(--space-md); border: var(--rule-hair) solid var(--color-green); border-radius: 999px; background: var(--color-green-soft); font-size: var(--text-sm); font-weight: 500; text-decoration: none; }
 .live:hover { text-decoration: underline; }
 .live svg { width: 16px; height: 16px; color: var(--color-green); }
-.hero h1 { max-width: 13ch; }
-.hero .lead { margin-top: var(--space-lg); color: var(--color-muted); max-width: 34ch; }
-.actions { display: flex; flex-wrap: wrap; gap: var(--space-sm); margin-top: var(--space-xl); }
+.hero h1 { max-width: none; font-size: clamp(2.6rem, 7.4vw, 6.75rem); line-height: 1.02; }
+.hero h1 span { display: inline-block; padding: 0 0.14em 0.06em; background: var(--color-accent); border-radius: var(--radius-card); transform: rotate(-1.5deg); }
+.hero .lead { margin-top: var(--space-lg); color: var(--color-muted); max-width: 52ch; text-wrap: balance; }
+.actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-md); margin-top: var(--space-lg); }
 .terms { margin-top: var(--space-md); font-size: var(--text-sm); color: var(--color-muted); }
 
-/* the review screen, built */
-.desk { position: relative; min-width: 0; padding-block: var(--space-xl); }
-.sheet { position: absolute; top: 0; left: 0; width: 56%; padding: var(--space-lg); background: var(--color-sheet); border-radius: 3px; box-shadow: var(--shadow-card); transform: rotate(-2deg); }
-.sheet h2 { font-family: var(--font-body); font-size: var(--text-sm); font-weight: 500; letter-spacing: 0; color: var(--color-muted); margin-bottom: var(--space-sm); }
-.sheet ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-xs); }
-.sheet li { padding: var(--space-2xs) var(--space-xs); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-pill); font-size: var(--text-xs); color: var(--color-ink-2); white-space: nowrap; }
-.entry { position: relative; margin-left: 22%; margin-top: var(--space-3xl); border-radius: var(--radius-entry); background: var(--color-paper-2); box-shadow: 0 0 0 1px var(--color-ink), var(--shadow-lift); overflow: hidden; }
-.entry-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-md); padding: var(--space-md) var(--space-lg); background: var(--color-ink); color: var(--color-paper-2); }
+/* before and after */
+.desk { display: grid; grid-template-columns: minmax(0, 5fr) auto minmax(0, 7fr); gap: var(--space-lg); align-items: center; margin-top: var(--space-2xl); }
+.label { margin: 0 0 var(--space-md); font-family: var(--font-body); font-size: var(--text-sm); font-weight: 500; letter-spacing: 0; color: var(--color-muted); }
+.pile ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-sm) var(--space-xs); }
+.pile li { padding: var(--space-xs) var(--space-sm); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-pill); background: var(--color-sheet); box-shadow: var(--shadow-card); font-size: var(--text-sm); color: var(--color-ink-2); white-space: nowrap; transform: rotate(-3deg); }
+.pile li:nth-child(3n+2) { transform: rotate(2.5deg) translateY(4px); }
+.pile li:nth-child(4n) { transform: rotate(5deg); }
+.pile li:nth-child(5n) { transform: rotate(-1deg) translateY(-3px); }
+.turn { display: grid; place-items: center; width: 56px; height: 56px; border: var(--rule-hair) solid var(--color-ink); border-radius: 50%; background: var(--color-accent); }
+.turn svg { width: 24px; height: 24px; }
+.entry { border-radius: var(--radius-entry); background: var(--color-paper-2); border: var(--rule-hair) solid var(--color-ink); box-shadow: 8px 8px 0 var(--color-ink); overflow: hidden; }
+.entry-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--space-2xs) var(--space-md); padding: var(--space-md) var(--space-lg); background: var(--color-ink); color: var(--color-paper-2); }
 .entry-head b { font-weight: 500; }
 .entry-head span { font-size: var(--text-sm); color: var(--color-grid-strong); }
-.notebook { background: linear-gradient(var(--color-grid) 1px, transparent 1px) 0 0 / 8px 8px, linear-gradient(90deg, var(--color-grid) 1px, transparent 1px) 0 0 / 8px 8px, var(--color-paper-2); }
-.tree { list-style: none; margin: 0; padding: var(--space-sm) var(--space-lg); }
-.tree > li { border-bottom: var(--rule-hair) solid var(--color-ink); padding-block: var(--space-sm); }
-.tree > li:last-child { border-bottom: 0; }
-.folder { display: flex; align-items: center; gap: var(--space-xs); font-weight: 500; }
-.folder svg { width: 18px; height: 18px; color: var(--color-ink-2); flex-shrink: 0; }
-.folder .num { margin-left: auto; color: var(--color-muted); font-weight: 400; }
-.tree ul { list-style: none; margin: var(--space-2xs) 0 0; padding: 0 0 0 var(--space-lg); font-size: var(--text-sm); color: var(--color-muted); }
-.tree ul li { padding-block: var(--space-3xs); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.tree .is-new { display: inline-block; margin-left: var(--space-xs); padding: 0 var(--space-xs); border-radius: var(--radius-pill); background: var(--color-accent-soft); color: var(--color-ink); font-size: var(--text-xs); font-weight: 500; }
+.tree { list-style: none; margin: 0; padding: var(--space-md); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-sm); }
+.tree > li { padding: var(--space-md); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-card); background: var(--color-paper); }
+.folder { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-xs); font-weight: 500; }
+.folder svg { width: 22px; height: 22px; }
+.folder .num { color: var(--color-muted); font-weight: 400; }
+.tree ul { list-style: none; margin: var(--space-sm) 0 0; padding: var(--space-sm) 0 0; border-top: var(--rule-hair) solid var(--color-rule); font-size: var(--text-sm); color: var(--color-muted); }
+.tree ul li { padding-block: var(--space-3xs); overflow-wrap: anywhere; }
+.tree .is-new { margin-left: var(--space-xs); padding: 0 var(--space-xs); border-radius: var(--radius-pill); background: var(--color-accent-soft); color: var(--color-ink); font-size: var(--text-xs); font-weight: 500; }
 .entry-foot { display: grid; grid-template-columns: 1fr 1fr; border-top: var(--rule-hair) solid var(--color-ink); }
-.entry-foot span { display: flex; align-items: center; justify-content: center; min-height: 56px; font-weight: 500; font-size: var(--text-sm); }
+.entry-foot span { display: flex; align-items: center; justify-content: center; min-height: 52px; font-weight: 500; font-size: var(--text-sm); }
 .entry-foot span + span { background: var(--color-accent); border-left: var(--rule-hair) solid var(--color-ink); }
 
 /* sections */
-.section { padding-block: var(--section-gap) 0; }
-.head { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--gap-columns); margin-bottom: var(--space-2xl); }
-.head h2 { grid-column: 1 / span 6; }
-.head .lead { grid-column: 8 / span 5; align-self: end; color: var(--color-muted); }
+.section { padding-block: var(--section-gap-s); }
+.head { display: grid; gap: var(--space-md); margin-bottom: var(--space-2xl); }
+.head .lead { color: var(--color-muted); }
 
-/* rows: what it does */
-.rows { list-style: none; margin: 0; padding: 0; border-top: var(--rule-hair) solid var(--color-ink); }
-.rows li { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--gap-columns); padding-block: var(--space-xl); border-bottom: var(--rule-hair) solid var(--color-rule); }
-.rows h3 { grid-column: 1 / span 4; }
-.rows p { grid-column: 5 / span 5; color: var(--color-muted); }
-.rows .keys { grid-column: 10 / span 3; display: flex; flex-wrap: wrap; gap: var(--space-xs); align-content: start; justify-content: flex-end; }
-kbd { font-family: var(--font-outlier); font-size: var(--text-sm); padding: var(--space-2xs) var(--space-xs); border: var(--rule-hair) solid var(--color-rule); border-bottom-width: 2px; border-radius: var(--radius-pill); background: var(--color-paper-2); color: var(--color-ink-2); white-space: nowrap; }
-.keys .note { font-size: var(--text-sm); color: var(--color-muted); }
+/* what it does */
+.bento { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--space-lg); }
+.card { display: flex; flex-direction: column; gap: var(--space-sm); min-width: 0; padding: var(--space-xl); border: var(--rule-hair) solid var(--color-ink); border-radius: var(--radius-entry); background: var(--color-paper-2); }
+.card p { color: var(--color-muted); max-width: 46ch; }
+.card .note { font-size: var(--text-sm); font-weight: 500; color: var(--color-ink); }
+.card--organize { grid-column: 1 / span 7; grid-row: span 2; }
+.card--file { grid-column: 8 / span 5; background: var(--color-accent-soft); }
+.card--file p { color: var(--color-ink-2); }
+.card--undo { grid-column: 8 / span 5; }
+.shelf { display: flex; align-items: flex-end; gap: var(--space-xs); margin-top: auto; padding: var(--space-xl) var(--space-md) 0; border-bottom: 10px solid var(--color-ink); }
+.spine { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: space-between; min-width: 0; height: calc(110px + var(--n) * 10px); padding: var(--space-sm) 0; border: var(--rule-hair) solid var(--color-ink); border-bottom: 0; border-radius: var(--radius-pill) var(--radius-pill) 0 0; background: var(--color-paper); }
+.spine b { writing-mode: vertical-rl; transform: rotate(180deg); font-weight: 500; font-size: var(--text-sm); white-space: nowrap; }
+.spine i { font-style: normal; }
+.spine:nth-child(1) { background: var(--color-accent); }
+.spine:nth-child(2) { background: var(--color-green-soft); }
+.spine:nth-child(4) { background: var(--color-ink); color: var(--color-paper-2); }
+.spine:nth-child(5) { background: var(--color-accent-soft); }
+.spine:nth-child(6) { background: var(--color-paper-3); }
+.keys { display: flex; flex-wrap: wrap; gap: var(--space-sm); margin-top: auto; padding-top: var(--space-md); }
+kbd { font-family: var(--font-outlier); font-size: var(--text-md); font-weight: 500; padding: var(--space-sm) var(--space-md); border: var(--rule-hair) solid var(--color-ink); border-bottom-width: 4px; border-radius: var(--radius-card); background: var(--color-paper-2); white-space: nowrap; }
+.snaps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-xs); margin-top: auto; padding-top: var(--space-md); }
+.snaps span { height: 40px; border: var(--rule-hair) solid var(--color-ink); border-radius: var(--radius-pill); }
+.snaps span:nth-child(2) { background: var(--color-paper-3); }
+.snaps span:nth-child(3) { background: var(--color-grid-strong); }
+.snaps span:nth-child(4) { background: var(--color-accent-soft); }
+.snaps span:nth-child(5) { background: var(--color-accent); }
 
-/* showcase: the demo */
+/* demo */
+.stage { background: var(--color-ink); color: var(--color-paper-2); }
+.stage .container { max-width: 1200px; }
+.stage .head { justify-items: center; text-align: center; margin-bottom: var(--space-xl); }
+.stage .lead, .stage figcaption { color: var(--color-grid-strong); }
 .demo { margin: 0; }
-.demo video { width: 100%; aspect-ratio: 16 / 9; border-radius: var(--radius-card); background: var(--color-ink); box-shadow: 0 0 0 1px var(--color-ink); }
-.demo figcaption { margin-top: var(--space-md); font-size: var(--text-sm); color: var(--color-muted); }
+.demo video { width: 100%; aspect-ratio: 16 / 9; border-radius: var(--radius-entry); background: var(--color-paper); box-shadow: 0 0 0 6px var(--color-accent); }
+.demo figcaption { margin-top: var(--space-lg); font-size: var(--text-sm); text-align: center; }
 
-/* table: keys */
-.table-wrap { overflow-x: auto; }
-table { width: 100%; border-collapse: collapse; border-top: var(--rule-hair) solid var(--color-ink); }
-th, td { text-align: left; padding: var(--space-md) var(--space-md) var(--space-md) 0; border-bottom: var(--rule-hair) solid var(--color-rule); vertical-align: baseline; }
-th { font-size: var(--text-sm); font-weight: 500; color: var(--color-muted); white-space: nowrap; }
-td:first-child { font-weight: 500; font-size: var(--text-lg); }
-td { color: var(--color-ink-2); }
-.chip { display: inline-block; padding: 0 var(--space-xs); border-radius: var(--radius-pill); font-size: var(--text-sm); font-weight: 500; white-space: nowrap; }
-.chip--free { background: var(--color-green-soft); color: var(--color-ink); }
-.chip--pick { margin-left: var(--space-xs); background: var(--color-accent-soft); color: var(--color-ink); font-size: var(--text-xs); vertical-align: middle; }
-.providers { display: flex; flex-wrap: wrap; column-gap: var(--space-md); }
+/* keys */
+.providers { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 3.5fr) minmax(0, 3.5fr); gap: var(--space-lg); }
+.provider { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-md); min-width: 0; padding: var(--space-xl); border: var(--rule-hair) solid var(--color-ink); border-radius: var(--radius-entry); background: var(--color-paper-2); }
+.provider p { color: var(--color-muted); }
+.provider--pick { background: var(--color-sheet); border-width: 2px; box-shadow: 8px 8px 0 var(--color-accent); }
+.provider--pick h3 { font-size: var(--text-3xl); }
+.provider--paid { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; padding-block: var(--space-lg); background: none; border-style: dashed; }
+.provider--paid h3 { display: flex; flex-wrap: wrap; column-gap: var(--space-lg); }
+.chip { display: inline-block; padding: var(--space-3xs) var(--space-sm); border-radius: 999px; font-size: var(--text-sm); font-weight: 500; }
+.chip--free { margin-top: auto; background: var(--color-green-soft); }
+.chip--pick { background: var(--color-accent); }
 
-/* statement: privacy */
-.statement { padding-block: var(--section-gap-l) 0; }
-.statement p.big { font-family: var(--font-display); font-weight: var(--display-weight); font-size: var(--text-section); letter-spacing: var(--tracking-display); line-height: 1.08; max-width: 28ch; text-wrap: balance; }
-.statement .facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap-columns); margin: var(--space-2xl) 0 0; padding: var(--space-lg) 0 0; border-top: var(--rule-hair) solid var(--color-ink); }
-.facts dt { font-weight: 500; }
-.facts dd { margin: var(--space-2xs) 0 0; color: var(--color-muted); font-size: var(--text-sm); }
+/* privacy */
+.statement { padding-block: var(--section-gap-s) var(--section-gap); border-top: var(--rule-hair) solid var(--color-ink); }
+.statement .big { max-width: 24ch; font-size: var(--text-display-s); line-height: 1.1; }
+.facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap-columns); margin: var(--space-2xl) 0 0; }
+.facts div { padding-top: var(--space-md); border-top: 4px solid var(--color-ink); }
+.facts dt { font-family: var(--font-display); font-weight: var(--display-weight); font-size: var(--text-xl); letter-spacing: -0.02em; }
+.facts dd { margin: var(--space-xs) 0 0; max-width: 36ch; color: var(--color-muted); }
 
-/* band: the close */
-.band { margin-top: var(--section-gap); padding-block: var(--section-gap-s); background: var(--color-field); color: var(--color-accent-ink); border-block: var(--rule-hair) solid var(--color-ink); }
-.band .container { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--gap-columns); align-items: end; }
-.band h2 { grid-column: 1 / span 7; font-size: var(--text-display-s); }
-.band .close { grid-column: 9 / span 4; display: grid; gap: var(--space-md); justify-items: start; }
-.band .close p { font-size: var(--text-sm); }
-.band .link { text-decoration-color: var(--color-ink); }
+/* install */
+.band { padding-block: var(--section-gap-s); background: var(--color-field); color: var(--color-accent-ink); border-block: var(--rule-hair) solid var(--color-ink); }
+.band h2 { max-width: none; font-size: var(--text-display); text-align: center; }
+.steps { list-style: none; margin: var(--space-2xl) 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-lg); counter-reset: step; }
+.steps li { counter-increment: step; padding: var(--space-lg); border: var(--rule-hair) solid var(--color-ink); border-radius: var(--radius-entry); background: var(--color-paper); }
+.steps li::before { content: counter(step); display: grid; place-items: center; width: 40px; height: 40px; margin-bottom: var(--space-md); border-radius: 50%; background: var(--color-ink); color: var(--color-paper-2); font-family: var(--font-outlier); font-weight: 500; }
+.steps h3 { margin-bottom: var(--space-xs); }
+.steps p { color: var(--color-muted); }
+.close { display: flex; flex-direction: column; align-items: center; gap: var(--space-md); margin-top: var(--space-xl); text-align: center; }
+.close .link { text-decoration-color: var(--color-ink); display: inline-block; padding-block: var(--space-sm); }
 
-/* footer: mast */
-.footer { padding-block: var(--space-3xl) var(--space-2xl); }
-.footer .mast { font-family: var(--font-display); font-weight: var(--display-weight); font-size: clamp(4rem, 12vw, 10rem); letter-spacing: var(--tracking-display); line-height: 0.92; margin: 0 0 var(--space-xl); color: var(--color-ink); }
-.footer .row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-lg); padding-top: var(--space-lg); border-top: var(--rule-hair) solid var(--color-ink); font-size: var(--text-sm); }
-.footer nav { display: flex; flex-wrap: wrap; gap: var(--space-lg); }
-.footer a { text-decoration: none; }
+/* footer */
+.footer { padding-block: var(--space-3xl) var(--space-xl); }
+.footer .mast { font-family: var(--font-display); font-weight: var(--display-weight); font-size: clamp(4rem, 15vw, 12rem); letter-spacing: var(--tracking-display); line-height: 0.92; margin: 0 0 var(--space-xl); text-align: center; color: var(--color-ink); }
+.footer .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-md); padding-top: var(--space-md); border-top: var(--rule-hair) solid var(--color-ink); font-size: var(--text-sm); }
+.footer nav { display: flex; flex-wrap: wrap; column-gap: var(--space-lg); }
+.footer a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
 .footer a:hover { text-decoration: underline; text-decoration-color: var(--color-accent); }
 .footer p { color: var(--color-muted); }
 
+@media (max-width: 64rem) {
+  .desk { grid-template-columns: minmax(0, 1fr); justify-items: stretch; }
+  .turn { justify-self: center; transform: rotate(90deg); }
+  .card--organize, .card--file, .card--undo { grid-column: 1 / -1; grid-row: auto; }
+  .providers { grid-template-columns: minmax(0, 1fr); }
+}
 @media (max-width: 60rem) {
   .nav-links { display: none; }
   .nav .btn { margin-left: auto; }
-  .hero { padding-block: var(--space-2xl); }
-  .hero .container { grid-template-columns: minmax(0, 1fr); gap: var(--space-xl); min-height: 0; }
-  .head { grid-template-columns: minmax(0, 1fr); gap: var(--space-md); }
-  .head h2, .head .lead { grid-column: 1; }
-  .rows li { grid-template-columns: minmax(0, 1fr); gap: var(--space-sm); }
-  .rows h3, .rows p, .rows .keys { grid-column: 1; justify-content: flex-start; }
-  .statement .facts { grid-template-columns: minmax(0, 1fr); }
-  .band .container { grid-template-columns: minmax(0, 1fr); gap: var(--space-xl); }
-  .band h2, .band .close { grid-column: 1; }
+  .facts, .steps { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 40rem) {
-  .sheet { position: relative; width: auto; transform: none; margin-bottom: calc(-1 * var(--space-lg)); }
-  .entry { margin-left: var(--space-md); margin-top: 0; }
-  .desk { padding-block: 0; }
-  td:first-child { font-size: var(--text-md); }
+  .hero { padding-top: var(--space-xl); }
+  .actions { flex-direction: column; align-self: stretch; }
+  .tree { grid-template-columns: minmax(0, 1fr); }
+  .folder { flex-direction: row; align-items: center; }
+  .folder .num { margin-left: auto; }
+  .card, .provider { padding: var(--space-lg); }
+  .shelf { gap: var(--space-2xs); padding-inline: 0; }
+  .btn--lg { padding: 0 var(--space-md); font-size: var(--text-md); }
 }
 </style>
 </head>
@@ -168,42 +195,43 @@ td { color: var(--color-ink-2); }
       <a href="privacy.html">Privacy</a>
       <a href="https://github.com/geentjegeni/shelfwise">GitHub</a>
     </nav>
-    <a class="btn" href="https://chromewebstore.google.com/detail/shelfwise/ppefjecdgnbojgfpbdippjiiegapajjk">Add to Chrome</a>
+    <a class="btn btn--primary" href="https://chromewebstore.google.com/detail/shelfwise/ppefjecdgnbojgfpbdippjiiegapajjk">Add to Chrome</a>
   </div>
 </header>
 
 <main>
   <section class="hero">
     <div class="container">
-      <div>
+      <div class="hero-copy">
         <a class="live" href="https://chromewebstore.google.com/detail/shelfwise/ppefjecdgnbojgfpbdippjiiegapajjk">
           <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
           Now live on the Chrome Web Store
         </a>
-        <h1>Messy bookmarks, filed in 30&nbsp;seconds.</h1>
+        <h1>Messy bookmarks,<br> filed in <span>30&nbsp;seconds.</span></h1>
         <p class="lead">A free Chrome extension that sorts your bookmarks bar with AI.</p>
         <div class="actions">
-          <a class="btn btn--primary" href="https://chromewebstore.google.com/detail/shelfwise/ppefjecdgnbojgfpbdippjiiegapajjk">
+          <a class="btn btn--primary btn--lg" href="https://chromewebstore.google.com/detail/shelfwise/ppefjecdgnbojgfpbdippjiiegapajjk">
             <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 3v10m0 0l-4-4m4 4l4-4M4 16h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
             Add to Chrome, free
           </a>
-          <a class="btn" href="https://github.com/geentjegeni/shelfwise">View the code</a>
+          <a class="btn btn--lg" href="https://github.com/geentjegeni/shelfwise">View the code</a>
         </div>
         <p class="terms">Open source (MIT). Works with free AI keys.</p>
       </div>
 
       <div class="desk" aria-label="Example: a flat bookmarks bar and the folders Shelfwise proposes for it" role="img">
-        <div class="sheet">
-          <h2>Bookmarks bar, before</h2>
+        <div class="pile">
+          <h2 class="label">Bookmarks bar, before</h2>
           <ul>
             <li>New folder</li><li>Pricing, Example</li><li>awesome-tools/readme</li><li>Untitled</li>
             <li>Tao of Node</li><li>DevToys</li><li>New folder</li><li>Hacker News</li>
             <li>Used car listing</li><li>CSS Grid Generator</li><li>cmdk, npm</li><li>Free online course</li>
           </ul>
         </div>
+        <div class="turn"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12h15m0 0l-6-6m6 6l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
         <div class="entry">
           <div class="entry-head"><b>Proposed folders</b><span>Review before anything moves</span></div>
-          <ul class="tree notebook">
+          <ul class="tree">
             <li>
               <div class="folder"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M2.5 5.5a1 1 0 011-1h4l1.5 2h7.5a1 1 0 011 1v7a1 1 0 01-1 1h-13a1 1 0 01-1-1z" stroke="currentColor" stroke-width="1.5"/></svg>Developer tools<span class="num">3 links</span></div>
               <ul><li>DevToys</li><li>cmdk, npm</li><li>CSS Grid Generator</li></ul>
@@ -213,7 +241,7 @@ td { color: var(--color-ink-2); }
               <ul><li>Tao of Node</li><li>Hacker News</li></ul>
             </li>
             <li>
-              <div class="folder"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M2.5 5.5a1 1 0 011-1h4l1.5 2h7.5a1 1 0 011 1v7a1 1 0 01-1 1h-13a1 1 0 01-1-1z" stroke="currentColor" stroke-width="1.5"/></svg>Shopping<span class="is-new">new</span><span class="num">1 link</span></div>
+              <div class="folder"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M2.5 5.5a1 1 0 011-1h4l1.5 2h7.5a1 1 0 011 1v7a1 1 0 01-1 1h-13a1 1 0 01-1-1z" stroke="currentColor" stroke-width="1.5"/></svg><span>Shopping<span class="is-new">new</span></span><span class="num">1 link</span></div>
               <ul><li>Used car listing</li></ul>
             </li>
           </ul>
@@ -229,27 +257,36 @@ td { color: var(--color-ink-2); }
         <h2>Sorted once, then kept tidy</h2>
         <p class="lead">Every change waits for your review, and every change can be undone.</p>
       </div>
-      <ul class="rows">
-        <li>
+      <ul class="bento">
+        <li class="card card--organize">
           <h3>Organize everything</h3>
           <p>AI designs a clean folder structure and sorts every link. You review and tweak before anything moves.</p>
-          <div class="keys"><span class="note">One click from the popup</span></div>
+          <span class="note">One click from the popup</span>
+          <div class="shelf" role="img" aria-label="Sample folders shelved like books: Developer tools 18 links, Reading 14, Design 12, Work 21, Shopping 9, Learning 13">
+            <span class="spine" style="--n:18"><b>Developer tools</b><i class="num">18</i></span>
+            <span class="spine" style="--n:14"><b>Reading</b><i class="num">14</i></span>
+            <span class="spine" style="--n:12"><b>Design</b><i class="num">12</i></span>
+            <span class="spine" style="--n:21"><b>Work</b><i class="num">21</i></span>
+            <span class="spine" style="--n:9"><b>Shopping</b><i class="num">9</i></span>
+            <span class="spine" style="--n:13"><b>Learning</b><i class="num">13</i></span>
+          </div>
         </li>
-        <li>
+        <li class="card card--file">
           <h3>Auto-file new links</h3>
           <p>Right-click, a shortcut, or the button on any X post. The link lands in the right folder.</p>
           <div class="keys"><kbd>Alt+Shift+S</kbd><kbd>Alt+Shift+V</kbd></div>
         </li>
-        <li>
+        <li class="card card--undo">
           <h3>Undo anytime</h3>
           <p>A snapshot is saved before every change. Nothing is ever deleted; one click restores your old layout.</p>
-          <div class="keys"><span class="note">Last 5 snapshots kept</span></div>
+          <div class="snaps" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+          <span class="note">Last 5 snapshots kept</span>
         </li>
       </ul>
     </div>
   </section>
 
-  <section class="section">
+  <section class="section stage">
     <div class="container">
       <div class="head">
         <h2>Watch one organize</h2>
@@ -268,23 +305,34 @@ td { color: var(--color-ink-2); }
         <h2>Runs on a free AI key</h2>
         <p class="lead">Bring your own key. Start with a free one.</p>
       </div>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th scope="col">Provider</th><th scope="col">Cost</th><th scope="col">Good for</th></tr></thead>
-          <tbody>
-            <tr><td>Google Gemini <span class="chip chip--pick">recommended</span></td><td><span class="chip chip--free">Free tier</span></td><td>Best free choice, fast and smart</td></tr>
-            <tr><td>Groq</td><td><span class="chip chip--free">Free tier</span></td><td>Extremely fast, smaller daily limits</td></tr>
-            <tr><td>OpenRouter</td><td><span class="chip chip--free">Free models</span></td><td>Many models with one key</td></tr>
-            <tr><td><span class="providers"><span>DeepSeek</span><span>OpenAI</span><span>Mistral</span></span></td><td>About 1 to 2¢ per organize</td><td>No daily caps, top quality</td></tr>
-          </tbody>
-        </table>
-      </div>
+      <ul class="providers">
+        <li class="provider provider--pick">
+          <span class="chip chip--pick">recommended</span>
+          <h3>Google Gemini</h3>
+          <p>Best free choice, fast and smart</p>
+          <span class="chip chip--free">Free tier</span>
+        </li>
+        <li class="provider">
+          <h3>Groq</h3>
+          <p>Extremely fast, smaller daily limits</p>
+          <span class="chip chip--free">Free tier</span>
+        </li>
+        <li class="provider">
+          <h3>OpenRouter</h3>
+          <p>Many models with one key</p>
+          <span class="chip chip--free">Free models</span>
+        </li>
+        <li class="provider provider--paid">
+          <h3><span>DeepSeek</span><span>OpenAI</span><span>Mistral</span></h3>
+          <p>About 1 to 2¢ per organize. No daily caps, top quality.</p>
+        </li>
+      </ul>
     </div>
   </section>
 
   <section class="statement">
     <div class="container">
-      <p class="big">Only titles and URLs leave your browser, and only to the AI you pick.</p>
+      <h2 class="big">Only titles and URLs leave your browser, and only to the AI you pick.</h2>
       <dl class="facts">
         <div><dt>No servers</dt><dd>Requests go straight to your provider.</dd></div>
         <div><dt>No accounts</dt><dd>Your key stays in this browser.</dd></div>
@@ -296,8 +344,13 @@ td { color: var(--color-ink-2); }
   <section class="band">
     <div class="container">
       <h2>Add Shelfwise to Chrome</h2>
+      <ol class="steps">
+        <li><h3>Install it</h3><p>Add the free extension from the Chrome Web Store.</p></li>
+        <li><h3>Add your key</h3><p>Use your own AI key. Gemini’s free tier is the recommended start.</p></li>
+        <li><h3>Review and apply</h3><p>Organize from the popup, check the folders, then apply.</p></li>
+      </ol>
       <div class="close">
-        <a class="btn btn--ink" href="https://chromewebstore.google.com/detail/shelfwise/ppefjecdgnbojgfpbdippjiiegapajjk">Get it on the Chrome Web Store</a>
+        <a class="btn btn--ink btn--lg" href="https://chromewebstore.google.com/detail/shelfwise/ppefjecdgnbojgfpbdippjiiegapajjk">Get it on the Chrome Web Store</a>
         <p>Prefer the source? <a class="link" href="https://github.com/geentjegeni/shelfwise#install-unpacked">Install it unpacked from GitHub</a>.</p>
       </div>
     </div>
